@@ -5,37 +5,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d3a">
+<meta name="description" content="HRVANTA Human Resources and Payroll Management">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>HRVANTA | Human Resources & Payroll</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#101d3a;--blue:#315efb;--bg:#f3f6fb;--white:#fff;--text:#17233c;--muted:#718096;--line:#e5eaf2;--green:#15966a;--red:#d94b55}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:600}
-button.secondary{background:#eaf0ff;color:#244bd1}button.danger{background:#fff0f0;color:#c33}button:disabled{opacity:.5;cursor:not-allowed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:600}
+button.secondary{background:#eaf0ff;color:#244bd1}
+button.danger{background:#fff0f0;color:#c33}
+button:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 label{font-size:13px;font-weight:600;display:block;margin:12px 0 6px}
-.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
 #authPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#101d3a,#244c91)}
 .auth-card{background:white;border-radius:20px;padding:28px;width:100%;max-width:430px;box-shadow:0 20px 60px #0003}
-.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy)}.brand span{color:var(--blue)}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy)}
+.brand span{color:var(--blue)}
 .tagline{font-size:12px;color:var(--muted);margin:5px 0 22px}
-#app{display:none;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:white;position:fixed;inset:0 auto 0 0;padding:20px 14px;overflow:auto;z-index:5}
-.sidebar .brand{color:white;padding:5px 10px 2px}.sidebar .brand span{color:#8eacff}
+#app{display:none;min-height:100vh}
+.sidebar{width:245px;background:var(--navy);color:white;position:fixed;inset:0 auto 0 0;padding:20px 14px;overflow:auto;z-index:5}
+.sidebar .brand{color:white;padding:5px 10px 2px}
+.sidebar .brand span{color:#8eacff}
 .nav-label{font-size:10px;color:#91a0bb;margin:23px 10px 8px;text-transform:uppercase;letter-spacing:1.2px}
 .nav{width:100%;text-align:left;background:transparent;color:#c6d0e3;padding:11px 12px;margin:2px 0;border-radius:8px;font-weight:500}
-.nav:hover,.nav.active{background:#263a60;color:white}.nav .ico{display:inline-block;width:25px}
+.nav:hover,.nav.active{background:#263a60;color:white}
+.nav .ico{display:inline-block;width:25px}
 .main{margin-left:245px;padding:25px;max-width:1600px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
-.topbar h1{font-size:23px;margin:0}.top-actions{display:flex;gap:8px;align-items:center}
+.topbar h1{font-size:23px;margin:0}
+.top-actions{display:flex;gap:8px;align-items:center}
 .company-select{max-width:220px}
 .panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
-.kpi .label{font-size:12px;color:var(--muted)}.kpi .value{font-size:27px;font-weight:800;margin-top:9px}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font-size:27px;font-weight:800;margin-top:9px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.toolbar input{max-width:280px}.toolbar button{white-space:nowrap}
+.toolbar input{max-width:280px}
+.toolbar button{white-space:nowrap}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;min-width:650px;background:white}
 th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
@@ -51,8 +68,21 @@ tr:last-child td{border-bottom:0}
 #loading{padding:25px;color:var(--muted)}
 .empty{padding:25px;text-align:center;color:var(--muted)}
 .menu-toggle{display:none;background:var(--navy)}
-@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:16px}.menu-toggle{display:inline-block}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:13px}.kpi .value{font-size:22px}.grid2,.form-grid{grid-template-columns:1fr}.topbar h1{font-size:19px}.panel{padding:13px}}
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%);transition:.2s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;padding:16px}
+.menu-toggle{display:inline-block}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+.cards{grid-template-columns:1fr 1fr;gap:9px}
+.kpi{padding:13px}
+.kpi .value{font-size:22px}
+.grid2,.form-grid{grid-template-columns:1fr}
+.topbar h1{font-size:19px}
+.panel{padding:13px}
+}
 </style>
 </head>
 <body>
@@ -62,17 +92,24 @@ tr:last-child td{border-bottom:0}
   <div class="brand">HR<span>VANTA</span></div>
   <div class="tagline">People. Performance. Precision.</div>
   <div id="loginBox">
-   <h2>Welcome Back</h2><p class="small">Sign in to your HRVANTA workspace.</p>
-   <label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com">
-   <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+   <h2>Welcome Back</h2>
+   <p class="small">Sign in to your HRVANTA workspace.</p>
+   <label>Email</label>
+   <input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com">
+   <label>Password</label>
+   <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
    <button style="width:100%;margin-top:18px" onclick="login()">Sign In</button>
    <p class="small" style="text-align:center;margin-top:18px">New to HRVANTA? <a href="#" onclick="showRegister();return false">Create account</a></p>
   </div>
   <div id="registerBox" class="hidden">
-   <h2>Create Account</h2><p class="small">Register your Owner account.</p>
-   <label>Full Name</label><input id="regName" placeholder="Your full name">
-   <label>Email</label><input id="regEmail" type="email" placeholder="name@example.com">
-   <label>Password</label><input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters">
+   <h2>Create Account</h2>
+   <p class="small">Register your Owner account.</p>
+   <label>Full Name</label>
+   <input id="regName" placeholder="Your full name">
+   <label>Email</label>
+   <input id="regEmail" type="email" placeholder="name@example.com">
+   <label>Password</label>
+   <input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters">
    <button style="width:100%;margin-top:18px" onclick="register()">Create Account</button>
    <p class="small" style="text-align:center;margin-top:18px"><a href="#" onclick="showLogin();return false">Back to Sign In</a></p>
   </div>
@@ -108,11 +145,15 @@ tr:last-child td{border-bottom:0}
   <div style="height:25px"></div>
   <button class="nav" onclick="logout()">↪ Sign Out</button>
  </aside>
+
  <main class="main">
   <div class="topbar">
    <div style="display:flex;gap:10px;align-items:center">
     <button class="menu-toggle" onclick="toggleMenu()">☰</button>
-    <div><h1 id="pageTitle">Dashboard</h1><div class="small" id="welcomeText">Your company workspace</div></div>
+    <div>
+     <h1 id="pageTitle">Dashboard</h1>
+     <div class="small" id="welcomeText">Your company workspace</div>
+    </div>
    </div>
    <div class="top-actions">
     <select id="companySelect" class="company-select" onchange="switchCompany(this.value)" title="Company workspace"></select>
@@ -130,79 +171,211 @@ const SUPABASE_URL = "https://rlhtwarfvhqzeszolarw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
 const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-let currentUser=null, currentCompany=null, currentRole="", companies=[], currentPage="dashboard";
-let cachedEmployees=[], cachedDepartments=[], cachedLeaveTypes=[];
+let currentUser=null,currentCompany=null,currentRole="",companies=[],currentPage="dashboard";
+let cachedEmployees=[],cachedDepartments=[],cachedLeaveTypes=[];
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4000)}
-function showLogin(){$("loginBox").classList.remove("hidden");$("registerBox").classList.add("hidden")}
-function showRegister(){$("registerBox").classList.remove("hidden");$("loginBox").classList.add("hidden")}
-function busy(on){$("loading").classList.toggle("hidden",!on);$("content").classList.toggle("hidden",on)}
-function money(v){return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2})}
-function statusTag(v){let s=String(v||"unknown");return `<span class="status ${esc(s.toLowerCase())}">${esc(s.replaceAll("_"," "))}</span>`}
-function toggleMenu(){$("sidebar").classList.toggle("open")}
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function toast(msg){
+ const t=$("toast");
+ t.textContent=msg;
+ t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",4000);
+}
+function showLogin(){
+ $("loginBox").classList.remove("hidden");
+ $("registerBox").classList.add("hidden");
+}
+function showRegister(){
+ $("registerBox").classList.remove("hidden");
+ $("loginBox").classList.add("hidden");
+}
+function busy(on){
+ $("loading").classList.toggle("hidden",!on);
+ $("content").classList.toggle("hidden",on);
+}
+function money(v){
+ return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2});
+}
+function statusTag(v){
+ let s=String(v||"unknown");
+ return `<span class="status ${esc(s.toLowerCase())}">${esc(s.replaceAll("_"," "))}</span>`;
+}
+function toggleMenu(){
+ $("sidebar").classList.toggle("open");
+}
+
 async function login(){
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
  if(!email||!password)return toast("Enter email and password.");
  const {error}=await sb.auth.signInWithPassword({email,password});
  if(error)return toast(error.message);
  await startApp();
 }
+
 async function register(){
- const name=$("regName").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+ const name=$("regName").value.trim();
+ const email=$("regEmail").value.trim();
+ const password=$("regPassword").value;
  if(!name||!email||password.length<8)return toast("Enter your name, email and a password of at least 8 characters.");
- const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
+ const {data,error}=await sb.auth.signUp({
+  email,password,
+  options:{
+   data:{full_name:name},
+   emailRedirectTo:location.origin+location.pathname
+  }
+ });
  if(error)return toast(error.message);
- if(data.session){await startApp()}else{toast("Registration received. Confirm your email, then sign in.");showLogin()}
+ if(data.session){
+  await startApp();
+ }else{
+  toast("Registration received. Confirm your email, then sign in.");
+  showLogin();
+ }
 }
-async function logout(){await sb.auth.signOut();currentUser=null;currentCompany=null;$("app").style.display="none";$("authPage").style.display="flex";showLogin()}
+
+async function logout(){
+ await sb.auth.signOut();
+ currentUser=null;
+ currentCompany=null;
+ $("app").style.display="none";
+ $("authPage").style.display="flex";
+ showLogin();
+}
+
 async function startApp(){
  const {data,error}=await sb.auth.getUser();
- if(error||!data.user){$("authPage").style.display="flex";return}
+ if(error||!data.user){
+  $("authPage").style.display="flex";
+  return;
+ }
  currentUser=data.user;
- $("authPage").style.display="none";$("app").style.display="block";
+ $("authPage").style.display="none";
+ $("app").style.display="block";
  $("welcomeText").textContent=currentUser.email||"Your workspace";
  await loadCompanies();
 }
+
 async function loadCompanies(){
  busy(true);
- const {data,error}=await sb.from("company_members").select("company_id,role,is_active,companies(id,company_name,country_code,currency_code,default_language,time_zone)").eq("user_id",currentUser.id).eq("is_active",true);
- if(error){busy(false);return toast("Company access error: "+error.message)}
+ const {data,error}=await sb.from("company_members")
+  .select("company_id,role,is_active,companies(id,company_name,country_code,currency_code,default_language,time_zone)")
+  .eq("user_id",currentUser.id)
+  .eq("is_active",true);
+
+ if(error){
+  busy(false);
+  return toast("Company access error: "+error.message);
+ }
+
  companies=(data||[]).filter(x=>x.companies).map(x=>({...x.companies,role:x.role}));
  const sel=$("companySelect");
  sel.innerHTML=companies.map(c=>`<option value="${esc(c.id)}">${esc(c.company_name)}</option>`).join("");
- if(!companies.length){currentCompany=null;busy(false);renderCreateCompany();return}
+
+ if(!companies.length){
+  currentCompany=null;
+  busy(false);
+  renderCreateCompany();
+  return;
+ }
+
  const saved=localStorage.getItem("hrvanta_company");
  currentCompany=companies.find(c=>c.id===saved)||companies[0];
- sel.value=currentCompany.id;currentRole=String(currentCompany.role||"").toLowerCase();
- busy(false);await loadPage();
+ sel.value=currentCompany.id;
+ currentRole=String(currentCompany.role||"").toLowerCase();
+ busy(false);
+ await loadPage();
 }
+
 async function switchCompany(id){
- const c=companies.find(x=>x.id===id);if(!c)return;
- currentCompany=c;currentRole=String(c.role||"").toLowerCase();localStorage.setItem("hrvanta_company",id);await loadPage()
+ const c=companies.find(x=>x.id===id);
+ if(!c)return;
+ currentCompany=c;
+ currentRole=String(c.role||"").toLowerCase();
+ localStorage.setItem("hrvanta_company",id);
+ await loadPage();
 }
+
 function renderCreateCompany(){
  $("pageTitle").textContent="Create Your Company";
- $("content").innerHTML=`<div class="panel" style="max-width:650px"><h2>Welcome to HRVANTA</h2><p class="muted">Create your first company workspace to begin.</p>
- <label>Company Name</label><input id="newCompanyName" placeholder="Your company name">
- <div class="form-grid"><div><label>Country Code</label><select id="newCountry"><option value="TH">Thailand (TH)</option><option value="MM">Myanmar (MM)</option><option value="SG">Singapore (SG)</option><option value="MY">Malaysia (MY)</option><option value="US">United States (US)</option></select></div>
- <div><label>Currency</label><select id="newCurrency"><option value="THB">THB - Thai Baht</option><option value="MMK">MMK - Myanmar Kyat</option><option value="USD">USD - US Dollar</option><option value="SGD">SGD - Singapore Dollar</option><option value="MYR">MYR - Malaysian Ringgit</option></select></div></div>
- <label>Default Language</label><select id="newLanguage"><option value="en">English</option><option value="my">မြန်မာ</option><option value="th">ไทย</option></select>
- <div class="form-actions"><button onclick="createCompany()">Create Workspace</button></div></div>`;
- $("content").classList.remove("hidden")
+ $("content").innerHTML=`
+ <div class="panel" style="max-width:650px">
+ <h2>Welcome to HRVANTA</h2>
+ <p class="muted">Create your first company workspace to begin.</p>
+ <label>Company Name</label>
+ <input id="newCompanyName" placeholder="Your company name">
+ <div class="form-grid">
+ <div><label>Country Code</label>
+ <select id="newCountry">
+ <option value="TH">Thailand (TH)</option>
+ <option value="MM">Myanmar (MM)</option>
+ <option value="SG">Singapore (SG)</option>
+ <option value="MY">Malaysia (MY)</option>
+ <option value="US">United States (US)</option>
+ </select></div>
+ <div><label>Currency</label>
+ <select id="newCurrency">
+ <option value="THB">THB - Thai Baht</option>
+ <option value="MMK">MMK - Myanmar Kyat</option>
+ <option value="USD">USD - US Dollar</option>
+ <option value="SGD">SGD - Singapore Dollar</option>
+ <option value="MYR">MYR - Malaysian Ringgit</option>
+ </select></div>
+ </div>
+ <label>Default Language</label>
+ <select id="newLanguage">
+ <option value="en">English</option>
+ <option value="my">မြန်မာ</option>
+ <option value="th">ไทย</option>
+ </select>
+ <div class="form-actions"><button onclick="createCompany()">Create Workspace</button></div>
+ </div>`;
+ $("content").classList.remove("hidden");
 }
+
 async function createCompany(){
- const name=$("newCompanyName").value.trim();if(!name)return toast("Enter company name.");
- const args={p_company_name:name,p_country_code:$("newCountry").value,p_currency_code:$("newCurrency").value,p_language_code:$("newLanguage").value};
+ const name=$("newCompanyName").value.trim();
+ if(!name)return toast("Enter company name.");
+ const args={
+  p_company_name:name,
+  p_country_code:$("newCountry").value,
+  p_currency_code:$("newCurrency").value,
+  p_language_code:$("newLanguage").value
+ };
  const {error}=await sb.rpc("create_company",args);
  if(error)return toast("Company creation failed: "+error.message);
- toast("Company created.");await loadCompanies();
+ toast("Company created.");
+ await loadCompanies();
 }
-function go(page){currentPage=page;$("sidebar").classList.remove("open");document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));loadPage()}
+
+function go(page){
+ currentPage=page;
+ $("sidebar").classList.remove("open");
+ document.querySelectorAll(".nav").forEach(n=>{
+  n.classList.toggle("active",n.dataset.page===page);
+ });
+ loadPage();
+}
+
 async function loadPage(){
  if(!currentCompany)return renderCreateCompany();
  busy(true);
- $("pageTitle").textContent=({dashboard:"Dashboard",company:"Company",employees:"Employees",departments:"Departments",attendance:"Attendance",shifts:"Shifts & Schedules",leave:"Leave Management",overtime:"Overtime",payroll:"Payroll",components:"Pay Components",payments:"Payroll Payments",recruitment:"Recruitment",documents:"Employee Documents",notifications:"Notifications",reports:"Reports",users:"Users & Roles",settings:"Settings"})[currentPage]||currentPage;
+
+ $("pageTitle").textContent=({
+  dashboard:"Dashboard",company:"Company",employees:"Employees",
+  departments:"Departments",attendance:"Attendance",shifts:"Shifts & Schedules",
+  leave:"Leave Management",overtime:"Overtime",payroll:"Payroll",
+  components:"Pay Components",payments:"Payroll Payments",
+  recruitment:"Recruitment",documents:"Employee Documents",
+  notifications:"Notifications",reports:"Reports",users:"Users & Roles",
+  settings:"Settings"
+ })[currentPage]||currentPage;
+
  try{
   if(currentPage==="dashboard")await renderDashboard();
   else if(currentPage==="company")await renderCompany();
@@ -221,159 +394,536 @@ async function loadPage(){
   else if(currentPage==="reports")await renderReports();
   else if(currentPage==="users")await renderUsers();
   else if(currentPage==="settings")await renderSettings();
- }catch(e){$("content").innerHTML=`<div class="panel">Unable to load this page: ${esc(e.message)}</div>`}
+ }catch(e){
+  $("content").innerHTML=`<div class="panel">Unable to load this page: ${esc(e.message)}</div>`;
+ }
  busy(false);
 }
+
 async function countTable(table){
- const {count,error}=await sb.from(table).select("*",{count:"exact",head:true}).eq("company_id",currentCompany.id);
- if(error)throw error;return count||0;
+ const {count,error}=await sb.from(table)
+  .select("*",{count:"exact",head:true})
+  .eq("company_id",currentCompany.id);
+ if(error)throw error;
+ return count||0;
 }
+
 async function renderDashboard(){
- const results=await Promise.allSettled(["employees","departments","attendance","leave_requests","overtime_requests","payroll_runs"].map(countTable));
+ const results=await Promise.allSettled([
+  "employees","departments","attendance","leave_requests",
+  "overtime_requests","payroll_runs"
+ ].map(countTable));
+
  const names=["Employees","Departments","Attendance Records","Leave Requests","OT Requests","Payroll Runs"];
  const vals=results.map(r=>r.status==="fulfilled"?r.value:"—");
- $("content").innerHTML=`<div class="cards">${names.map((n,i)=>`<div class="kpi"><div class="label">${n}</div><div class="value">${vals[i]}</div></div>`).join("")}</div>
- <div class="grid2"><div class="panel"><h3>Welcome to HRVANTA</h3><p class="muted">Your workspace is connected to Supabase. Dashboard figures are loaded from your company database.</p><p><b>Company:</b> ${esc(currentCompany.company_name)}</p><p><b>Role:</b> ${esc(currentRole)}</p><p><b>Currency:</b> ${esc(currentCompany.currency_code||"")}</p></div>
- <div class="panel"><h3>Quick Actions</h3><div class="form-actions"><button onclick="go('employees')">Employees</button><button class="secondary" onclick="go('attendance')">Attendance</button><button class="secondary" onclick="go('leave')">Leave Requests</button><button class="secondary" onclick="go('payroll')">Payroll</button></div></div></div>`;
+
+ $("content").innerHTML=`
+ <div class="cards">
+ ${names.map((n,i)=>`<div class="kpi"><div class="label">${n}</div><div class="value">${vals[i]}</div></div>`).join("")}
+ </div>
+ <div class="grid2">
+ <div class="panel">
+ <h3>Welcome to HRVANTA</h3>
+ <p class="muted">Your workspace is connected to Supabase. Dashboard figures are loaded from your company database.</p>
+ <p><b>Company:</b> ${esc(currentCompany.company_name)}</p>
+ <p><b>Role:</b> ${esc(currentRole)}</p>
+ <p><b>Currency:</b> ${esc(currentCompany.currency_code||"")}</p>
+ </div>
+ <div class="panel">
+ <h3>Quick Actions</h3>
+ <div class="form-actions">
+ <button onclick="go('employees')">Employees</button>
+ <button class="secondary" onclick="go('attendance')">Attendance</button>
+ <button class="secondary" onclick="go('leave')">Leave Requests</button>
+ <button class="secondary" onclick="go('payroll')">Payroll</button>
+ </div>
+ </div>
+ </div>`;
 }
+
 async function renderCompany(){
  const {data,error}=await sb.from("companies").select("*").eq("id",currentCompany.id).single();
  if(error)throw error;
- $("content").innerHTML=`<div class="panel"><h3>Company Profile</h3><div class="form-grid">
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Company Profile</h3>
+ <div class="form-grid">
  <div><label>Company Name</label><input id="coName" value="${esc(data.company_name)}"></div>
  <div><label>Country Code</label><input id="coCountry" value="${esc(data.country_code)}"></div>
  <div><label>Currency</label><input id="coCurrency" value="${esc(data.currency_code)}"></div>
  <div><label>Default Language</label><input id="coLanguage" value="${esc(data.default_language)}"></div>
- <div><label>Time Zone</label><input id="coTimezone" value="${esc(data.time_zone)}"></div></div>
- <p class="small">Only fields listed above are updated. Database permissions still apply.</p><button onclick="saveCompany()">Save Company</button></div>`;
+ <div><label>Time Zone</label><input id="coTimezone" value="${esc(data.time_zone)}"></div>
+ </div>
+ <p class="small">Only fields listed above are updated. Database permissions still apply.</p>
+ <button onclick="saveCompany()">Save Company</button>
+ </div>`;
 }
+
 async function saveCompany(){
- const {error}=await sb.from("companies").update({company_name:$("coName").value.trim(),country_code:$("coCountry").value.trim(),currency_code:$("coCurrency").value.trim(),default_language:$("coLanguage").value.trim(),time_zone:$("coTimezone").value.trim()}).eq("id",currentCompany.id);
- if(error)return toast(error.message);toast("Company updated.");await loadCompanies()
+ const {error}=await sb.from("companies").update({
+  company_name:$("coName").value.trim(),
+  country_code:$("coCountry").value.trim(),
+  currency_code:$("coCurrency").value.trim(),
+  default_language:$("coLanguage").value.trim(),
+  time_zone:$("coTimezone").value.trim()
+ }).eq("id",currentCompany.id);
+
+ if(error)return toast(error.message);
+ toast("Company updated.");
+ await loadCompanies();
 }
+
 async function renderEmployees(){
- const {data,error}=await sb.from("employees").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false});
- if(error)throw error;cachedEmployees=data||[];
- const rows=cachedEmployees.map(e=>`<tr><td>${esc(e.employee_code)}</td><td>${esc((e.first_name||"")+" "+(e.last_name||""))}</td><td>${esc(e.email)}</td><td>${esc(e.job_title)}</td><td>${esc(e.employment_status)}</td><td>${esc(e.salary_currency||"")} ${money(e.salary_amount)}</td></tr>`).join("");
- $("content").innerHTML=`<div class="panel"><div class="toolbar"><input id="empSearch" placeholder="Search employees..." oninput="filterTable('empTable',this.value)"><button onclick="employeeForm()">＋ Add Employee</button></div><div class="table-wrap"><table id="empTable"><thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Job Title</th><th>Status</th><th>Salary</th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="empty">No employees found.</td></tr>`}</tbody></table></div></div>`;
+ const {data,error}=await sb.from("employees")
+  .select("*")
+  .eq("company_id",currentCompany.id)
+  .order("created_at",{ascending:false});
+
+ if(error)throw error;
+ cachedEmployees=data||[];
+
+ const rows=cachedEmployees.map(e=>`
+ <tr>
+ <td>${esc(e.employee_code)}</td>
+ <td>${esc((e.first_name||"")+" "+(e.last_name||""))}</td>
+ <td>${esc(e.email)}</td>
+ <td>${esc(e.job_title)}</td>
+ <td>${esc(e.employment_status)}</td>
+ <td>${esc(e.salary_currency||"")} ${money(e.salary_amount)}</td>
+ </tr>`).join("");
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <div class="toolbar">
+ <input id="empSearch" placeholder="Search employees..." oninput="filterTable('empTable',this.value)">
+ <button onclick="employeeForm()">＋ Add Employee</button>
+ </div>
+ <div class="table-wrap">
+ <table id="empTable">
+ <thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Job Title</th><th>Status</th><th>Salary</th></tr></thead>
+ <tbody>${rows||`<tr><td colspan="6" class="empty">No employees found.</td></tr>`}</tbody>
+ </table>
+ </div>
+ </div>`;
 }
+
 async function employeeForm(){
- const {data:deps}=await sb.from("departments").select("id,department_name").eq("company_id",currentCompany.id);
- $("content").insertAdjacentHTML("afterbegin",`<div class="panel" id="employeeForm"><h3>Add Employee</h3><div class="form-grid">
- <div><label>Employee Code *</label><input id="eCode"></div><div><label>First Name *</label><input id="eFirst"></div>
- <div><label>Last Name *</label><input id="eLast"></div><div><label>Email</label><input id="eEmail" type="email"></div>
- <div><label>Phone</label><input id="ePhone"></div><div><label>Job Title</label><input id="eJob"></div>
- <div><label>Department</label><select id="eDept"><option value="">No department</option>${(deps||[]).map(d=>`<option value="${esc(d.id)}">${esc(d.department_name)}</option>`).join("")}</select></div>
+ const {data:deps}=await sb.from("departments")
+  .select("id,department_name")
+  .eq("company_id",currentCompany.id);
+
+ $("content").insertAdjacentHTML("afterbegin",`
+ <div class="panel" id="employeeForm">
+ <h3>Add Employee</h3>
+ <div class="form-grid">
+ <div><label>Employee Code *</label><input id="eCode"></div>
+ <div><label>First Name *</label><input id="eFirst"></div>
+ <div><label>Last Name *</label><input id="eLast"></div>
+ <div><label>Email</label><input id="eEmail" type="email"></div>
+ <div><label>Phone</label><input id="ePhone"></div>
+ <div><label>Job Title</label><input id="eJob"></div>
+ <div><label>Department</label>
+ <select id="eDept"><option value="">No department</option>
+ ${(deps||[]).map(d=>`<option value="${esc(d.id)}">${esc(d.department_name)}</option>`).join("")}
+ </select></div>
  <div><label>Hire Date</label><input id="eHire" type="date"></div>
- <div><label>Employment Status</label><select id="eStatus"><option value="active">Active</option><option value="probation">Probation</option><option value="inactive">Inactive</option></select></div>
+ <div><label>Employment Status</label>
+ <select id="eStatus"><option value="active">Active</option><option value="probation">Probation</option><option value="inactive">Inactive</option></select></div>
  <div><label>Salary Amount</label><input id="eSalary" type="number" min="0" step="0.01"></div>
  <div><label>Salary Currency</label><input id="eCurrency" value="${esc(currentCompany.currency_code||"THB")}"></div>
- <div><label>Salary Type</label><select id="eSalaryType"><option value="monthly">Monthly</option><option value="daily">Daily</option><option value="hourly">Hourly</option></select></div></div>
- <div class="form-actions"><button onclick="saveEmployee()">Save Employee</button><button class="secondary" onclick="$('employeeForm').remove()">Cancel</button></div></div>`);
+ <div><label>Salary Type</label>
+ <select id="eSalaryType"><option value="monthly">Monthly</option><option value="daily">Daily</option><option value="hourly">Hourly</option></select></div>
+ </div>
+ <div class="form-actions">
+ <button onclick="saveEmployee()">Save Employee</button>
+ <button class="secondary" onclick="$('employeeForm').remove()">Cancel</button>
+ </div>
+ </div>`);
 }
+
 async function saveEmployee(){
- const obj={company_id:currentCompany.id,employee_code:$("eCode").value.trim(),first_name:$("eFirst").value.trim(),last_name:$("eLast").value.trim(),employment_status:$("eStatus").value};
- if(!obj.employee_code||!obj.first_name||!obj.last_name)return toast("Employee Code, First Name and Last Name are required.");
- const optional={email:$("eEmail").value.trim(),phone:$("ePhone").value.trim(),job_title:$("eJob").value.trim(),department_id:$("eDept").value||null,hire_date:$("eHire").value||null,salary_amount:$("eSalary").value?Number($("eSalary").value):null,salary_currency:$("eCurrency").value.trim(),salary_type:$("eSalaryType").value};
- Object.entries(optional).forEach(([k,v])=>{if(v!==""&&v!==null)obj[k]=v});
+ const obj={
+  company_id:currentCompany.id,
+  employee_code:$("eCode").value.trim(),
+  first_name:$("eFirst").value.trim(),
+  last_name:$("eLast").value.trim(),
+  employment_status:$("eStatus").value
+ };
+
+ if(!obj.employee_code||!obj.first_name||!obj.last_name)
+  return toast("Employee Code, First Name and Last Name are required.");
+
+ const optional={
+  email:$("eEmail").value.trim(),
+  phone:$("ePhone").value.trim(),
+  job_title:$("eJob").value.trim(),
+  department_id:$("eDept").value||null,
+  hire_date:$("eHire").value||null,
+  salary_amount:$("eSalary").value?Number($("eSalary").value):null,
+  salary_currency:$("eCurrency").value.trim(),
+  salary_type:$("eSalaryType").value
+ };
+
+ Object.entries(optional).forEach(([k,v])=>{
+  if(v!==""&&v!==null)obj[k]=v;
+ });
+
  const {error}=await sb.from("employees").insert(obj);
- if(error)return toast("Save failed: "+error.message);toast("Employee added.");await renderEmployees()
+ if(error)return toast("Save failed: "+error.message);
+ toast("Employee added.");
+ await renderEmployees();
 }
+
 async function renderDepartments(){
- const {data,error}=await sb.from("departments").select("*").eq("company_id",currentCompany.id).order("department_name");
- if(error)throw error;cachedDepartments=data||[];
- $("content").innerHTML=`<div class="panel"><div class="toolbar"><button onclick="departmentForm()">＋ Add Department</button></div><div class="table-wrap"><table><thead><tr><th>Department</th><th>Description</th><th>Created</th></tr></thead><tbody>${cachedDepartments.map(d=>`<tr><td>${esc(d.department_name)}</td><td>${esc(d.description)}</td><td>${esc(d.created_at)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No departments found.</td></tr>`}</tbody></table></div></div>`;
+ const {data,error}=await sb.from("departments")
+  .select("*")
+  .eq("company_id",currentCompany.id)
+  .order("department_name");
+
+ if(error)throw error;
+ cachedDepartments=data||[];
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <div class="toolbar"><button onclick="departmentForm()">＋ Add Department</button></div>
+ <div class="table-wrap">
+ <table><thead><tr><th>Department</th><th>Description</th><th>Created</th></tr></thead>
+ <tbody>
+ ${cachedDepartments.map(d=>`<tr><td>${esc(d.department_name)}</td><td>${esc(d.description)}</td><td>${esc(d.created_at)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No departments found.</td></tr>`}
+ </tbody></table>
+ </div>
+ </div>`;
 }
+
 function departmentForm(){
- $("content").insertAdjacentHTML("afterbegin",`<div class="panel" id="deptForm"><h3>Add Department</h3><label>Department Name *</label><input id="dName"><label>Description</label><textarea id="dDesc"></textarea><div class="form-actions"><button onclick="saveDepartment()">Save</button><button class="secondary" onclick="$('deptForm').remove()">Cancel</button></div></div>`)
+ $("content").insertAdjacentHTML("afterbegin",`
+ <div class="panel" id="deptForm">
+ <h3>Add Department</h3>
+ <label>Department Name *</label><input id="dName">
+ <label>Description</label><textarea id="dDesc"></textarea>
+ <div class="form-actions">
+ <button onclick="saveDepartment()">Save</button>
+ <button class="secondary" onclick="$('deptForm').remove()">Cancel</button>
+ </div>
+ </div>`);
 }
+
 async function saveDepartment(){
- const name=$("dName").value.trim();if(!name)return toast("Enter department name.");
- const {error}=await sb.from("departments").insert({company_id:currentCompany.id,department_name:name,description:$("dDesc").value.trim()||null});
- if(error)return toast(error.message);toast("Department added.");await renderDepartments()
+ const name=$("dName").value.trim();
+ if(!name)return toast("Enter department name.");
+ const {error}=await sb.from("departments").insert({
+  company_id:currentCompany.id,
+  department_name:name,
+  description:$("dDesc").value.trim()||null
+ });
+ if(error)return toast(error.message);
+ toast("Department added.");
+ await renderDepartments();
 }
+
 async function renderAttendance(){
- const [att,emps]=await Promise.all([sb.from("company_attendance_report").select("*").eq("company_id",currentCompany.id).order("work_date",{ascending:false}).limit(200),sb.from("employees").select("id,employee_code,first_name,last_name").eq("company_id",currentCompany.id)]);
- if(att.error)throw att.error;cachedEmployees=emps.data||[];
- $("content").innerHTML=`<div class="panel"><h3>Employee Self-Service Clock</h3><p class="small">Clock in/out applies to the currently authenticated employee account linked to an employee record.</p><div class="form-actions"><button onclick="clockAction('employee_check_in')">Clock In</button><button class="secondary" onclick="clockAction('employee_check_out')">Clock Out</button></div></div>
- <div class="panel"><h3>Attendance Records</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Status</th><th>Source</th></tr></thead><tbody>${(att.data||[]).map(a=>`<tr><td>${esc(a.work_date)}</td><td>${esc((a.first_name||"")+" "+(a.last_name||""))}</td><td>${esc(a.clock_in)}</td><td>${esc(a.clock_out)}</td><td>${statusTag(a.attendance_status)}</td><td>${esc(a.entry_source)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No attendance records.</td></tr>`}</tbody></table></div></div>`;
+ const [att,emps]=await Promise.all([
+  sb.from("company_attendance_report").select("*").eq("company_id",currentCompany.id).order("work_date",{ascending:false}).limit(200),
+  sb.from("employees").select("id,employee_code,first_name,last_name").eq("company_id",currentCompany.id)
+ ]);
+
+ if(att.error)throw att.error;
+ cachedEmployees=emps.data||[];
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Employee Self-Service Clock</h3>
+ <p class="small">Clock in/out applies to the currently authenticated employee account linked to an employee record.</p>
+ <div class="form-actions">
+ <button onclick="clockAction('employee_check_in')">Clock In</button>
+ <button class="secondary" onclick="clockAction('employee_check_out')">Clock Out</button>
+ </div>
+ </div>
+ <div class="panel">
+ <h3>Attendance Records</h3>
+ <div class="table-wrap">
+ <table><thead><tr><th>Date</th><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Status</th><th>Source</th></tr></thead>
+ <tbody>
+ ${(att.data||[]).map(a=>`<tr><td>${esc(a.work_date)}</td><td>${esc((a.first_name||"")+" "+(a.last_name||""))}</td><td>${esc(a.clock_in)}</td><td>${esc(a.clock_out)}</td><td>${statusTag(a.attendance_status)}</td><td>${esc(a.entry_source)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No attendance records.</td></tr>`}
+ </tbody></table>
+ </div>
+ </div>`;
 }
+
 async function clockAction(fn){
  const {error}=await sb.rpc(fn,{p_company_id:currentCompany.id});
- if(error)return toast(fn+" failed: "+error.message);toast("Attendance action completed.");await renderAttendance()
+ if(error)return toast(fn+" failed: "+error.message);
+ toast("Attendance action completed.");
+ await renderAttendance();
 }
+
 async function renderLeave(){
- const [req,types]=await Promise.all([sb.from("leave_requests").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false}).limit(200),sb.from("leave_types").select("*").eq("company_id",currentCompany.id).eq("is_active",true)]);
- if(req.error)throw req.error;if(types.error)throw types.error;cachedLeaveTypes=types.data||[];
- const {data:emps}=await sb.from("employees").select("id,employee_code,first_name,last_name").eq("company_id",currentCompany.id);
- $("content").innerHTML=`<div class="panel"><h3>Submit Leave Request</h3><div class="form-grid">
- <div><label>Employee</label><select id="lEmployee">${(emps||[]).map(e=>`<option value="${esc(e.id)}">${esc(e.employee_code+" - "+e.first_name+" "+e.last_name)}</option>`).join("")}</select></div>
- <div><label>Leave Type</label><select id="lType">${cachedLeaveTypes.map(t=>`<option value="${esc(t.id)}">${esc(t.leave_name)}</option>`).join("")}</select></div>
- <div><label>Start Date</label><input type="date" id="lStart"></div><div><label>End Date</label><input type="date" id="lEnd"></div>
- <div><label>Requested Days</label><input type="number" id="lDays" min="0.5" step="0.5"></div></div>
- <label>Reason</label><textarea id="lReason"></textarea><div class="form-actions"><button onclick="saveLeave()">Submit Request</button></div></div>
- <div class="panel"><h3>Leave Requests</h3>${simpleTable(req.data||["request_status","start_date","end_date","requested_days","reason"])}</div>`;
+ const [req,types]=await Promise.all([
+  sb.from("leave_requests").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false}).limit(200),
+  sb.from("leave_types").select("*").eq("company_id",currentCompany.id).eq("is_active",true)
+ ]);
+
+ if(req.error)throw req.error;
+ if(types.error)throw types.error;
+ cachedLeaveTypes=types.data||[];
+
+ const {data:emps}=await sb.from("employees")
+  .select("id,employee_code,first_name,last_name")
+  .eq("company_id",currentCompany.id);
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Submit Leave Request</h3>
+ <div class="form-grid">
+ <div><label>Employee</label>
+ <select id="lEmployee">
+ ${(emps||[]).map(e=>`<option value="${esc(e.id)}">${esc(e.employee_code+" - "+e.first_name+" "+e.last_name)}</option>`).join("")}
+ </select></div>
+ <div><label>Leave Type</label>
+ <select id="lType">
+ ${cachedLeaveTypes.map(t=>`<option value="${esc(t.id)}">${esc(t.leave_name)}</option>`).join("")}
+ </select></div>
+ <div><label>Start Date</label><input type="date" id="lStart"></div>
+ <div><label>End Date</label><input type="date" id="lEnd"></div>
+ <div><label>Requested Days</label><input type="number" id="lDays" min="0.5" step="0.5"></div>
+ </div>
+ <label>Reason</label><textarea id="lReason"></textarea>
+ <div class="form-actions"><button onclick="saveLeave()">Submit Request</button></div>
+ </div>
+ <div class="panel"><h3>Leave Requests</h3>${simpleTable(req.data||[])}</div>`;
 }
+
 async function saveLeave(){
- const employee=$("lEmployee").value,type=$("lType").value,start=$("lStart").value,end=$("lEnd").value,days=Number($("lDays").value);
- if(!employee||!type||!start||!end||!days)return toast("Complete all required leave fields.");
+ const employee=$("lEmployee").value;
+ const type=$("lType").value;
+ const start=$("lStart").value;
+ const end=$("lEnd").value;
+ const days=Number($("lDays").value);
+
+ if(!employee||!type||!start||!end||!days)
+  return toast("Complete all required leave fields.");
  if(end<start)return toast("End date cannot be before start date.");
- const {error}=await sb.from("leave_requests").insert({company_id:currentCompany.id,employee_id:employee,leave_type_id:type,start_date:start,end_date:end,requested_days:days,reason:$("lReason").value.trim()||null});
- if(error)return toast(error.message);toast("Leave request submitted.");await renderLeave()
+
+ const {error}=await sb.from("leave_requests").insert({
+  company_id:currentCompany.id,
+  employee_id:employee,
+  leave_type_id:type,
+  start_date:start,
+  end_date:end,
+  requested_days:days,
+  reason:$("lReason").value.trim()||null
+ });
+
+ if(error)return toast(error.message);
+ toast("Leave request submitted.");
+ await renderLeave();
 }
+
 function simpleTable(rows){
  if(!rows.length)return `<div class="empty">No records found.</div>`;
- const keys=Object.keys(rows[0]).filter(k=>!["id","company_id","created_by","updated_by"].includes(k)).slice(0,9);
- return `<div class="table-wrap"><table><thead><tr>${keys.map(k=>`<th>${esc(k.replaceAll("_"," "))}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+ const keys=Object.keys(rows[0])
+  .filter(k=>!["id","company_id","created_by","updated_by"].includes(k))
+  .slice(0,9);
+
+ return `
+ <div class="table-wrap">
+ <table>
+ <thead><tr>${keys.map(k=>`<th>${esc(k.replaceAll("_"," "))}</th>`).join("")}</tr></thead>
+ <tbody>
+ ${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}
+ </tbody>
+ </table>
+ </div>`;
 }
+
 async function renderGeneric(table,title){
- const {data,error}=await sb.from(table).select("*").eq("company_id",currentCompany.id).limit(200);
+ const {data,error}=await sb.from(table)
+  .select("*")
+  .eq("company_id",currentCompany.id)
+  .limit(200);
+
  if(error)throw error;
- $("content").innerHTML=`<div class="panel"><div class="toolbar"><b>${esc(title)}</b><span class="small">Live database records · maximum 200 displayed</span></div>${simpleTable(data||[])}</div>`;
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <div class="toolbar">
+ <b>${esc(title)}</b>
+ <span class="small">Live database records · maximum 200 displayed</span>
+ </div>
+ ${simpleTable(data||[])}
+ </div>`;
 }
+
 async function renderPayroll(){
- const [periods,runs]=await Promise.all([sb.from("payroll_periods").select("*").eq("company_id",currentCompany.id).order("start_date",{ascending:false}),sb.from("payroll_runs").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false})]);
- if(periods.error)throw periods.error;if(runs.error)throw runs.error;
- $("content").innerHTML=`<div class="panel"><h3>Payroll Periods</h3>${simpleTable(periods.data||[])}</div>
- <div class="panel"><h3>Payroll Runs</h3><div class="table-wrap"><table><thead><tr><th>Run ID</th><th>Period ID</th><th>Status</th><th>Currency</th><th>Earnings</th><th>Deductions</th><th>Net Pay</th><th>Actions</th></tr></thead><tbody>${(runs.data||[]).map(r=>`<tr><td>${esc(String(r.id).slice(0,8))}</td><td>${esc(String(r.payroll_period_id||"").slice(0,8))}</td><td>${statusTag(r.status)}</td><td>${esc(r.currency_code)}</td><td>${money(r.total_earnings)}</td><td>${money(r.total_deductions)}</td><td>${money(r.total_net_pay)}</td><td><button class="secondary" onclick="payrollAction('submit_payroll_run','${esc(r.id)}')">Submit</button> <button onclick="payrollAction('approve_payroll_run','${esc(r.id)}')">Approve</button></td></tr>`).join("")||`<tr><td colspan="8" class="empty">No payroll runs.</td></tr>`}</tbody></table></div><p class="small">Submit and Approve actions call your existing Supabase RPC functions. The database validates the user's permissions and run status.</p></div>`;
+ const [periods,runs]=await Promise.all([
+  sb.from("payroll_periods").select("*").eq("company_id",currentCompany.id).order("start_date",{ascending:false}),
+  sb.from("payroll_runs").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false})
+ ]);
+
+ if(periods.error)throw periods.error;
+ if(runs.error)throw runs.error;
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Payroll Periods</h3>
+ ${simpleTable(periods.data||[])}
+ </div>
+ <div class="panel">
+ <h3>Payroll Runs</h3>
+ <div class="table-wrap">
+ <table>
+ <thead><tr><th>Run ID</th><th>Period ID</th><th>Status</th><th>Currency</th><th>Earnings</th><th>Deductions</th><th>Net Pay</th><th>Actions</th></tr></thead>
+ <tbody>
+ ${(runs.data||[]).map(r=>`
+ <tr>
+ <td>${esc(String(r.id).slice(0,8))}</td>
+ <td>${esc(String(r.payroll_period_id||"").slice(0,8))}</td>
+ <td>${statusTag(r.status)}</td>
+ <td>${esc(r.currency_code)}</td>
+ <td>${money(r.total_earnings)}</td>
+ <td>${money(r.total_deductions)}</td>
+ <td>${money(r.total_net_pay)}</td>
+ <td>
+ <button class="secondary" onclick="payrollAction('submit_payroll_run','${esc(r.id)}')">Submit</button>
+ <button onclick="payrollAction('approve_payroll_run','${esc(r.id)}')">Approve</button>
+ </td>
+ </tr>`).join("")||`<tr><td colspan="8" class="empty">No payroll runs.</td></tr>`}
+ </tbody>
+ </table>
+ </div>
+ <p class="small">Submit and Approve actions call your existing Supabase RPC functions. The database validates the user's permissions and run status.</p>
+ </div>`;
 }
+
 async function payrollAction(fn,id){
  if(!confirm("Run "+fn.replaceAll("_"," ")+" for this payroll run?"))return;
  const {error}=await sb.rpc(fn,{p_run_id:id});
- if(error)return toast("Payroll action failed: "+error.message);toast("Payroll action completed.");await renderPayroll()
+ if(error)return toast("Payroll action failed: "+error.message);
+ toast("Payroll action completed.");
+ await renderPayroll();
 }
+
 async function renderReports(){
- const views=["company_employee_directory","company_attendance_report","company_department_report","company_payroll_report","employee_leave_balance_report","monthly_attendance_summary","monthly_leave_summary","monthly_overtime_summary","employee_payslip_data"];
- $("content").innerHTML=`<div class="panel"><h3>Company Reports</h3><p class="small">Select a report to load its current database records.</p><div class="toolbar"><select id="reportSelect">${views.map(v=>`<option value="${v}">${v.replaceAll("_"," ")}</option>`).join("")}</select><button onclick="loadReport()">Load Report</button></div><div id="reportResult"></div></div>`;
+ const views=[
+  "company_employee_directory",
+  "company_attendance_report",
+  "company_department_report",
+  "company_payroll_report",
+  "employee_leave_balance_report",
+  "monthly_attendance_summary",
+  "monthly_leave_summary",
+  "monthly_overtime_summary",
+  "employee_payslip_data"
+ ];
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Company Reports</h3>
+ <p class="small">Select a report to load its current database records.</p>
+ <div class="toolbar">
+ <select id="reportSelect">
+ ${views.map(v=>`<option value="${v}">${v.replaceAll("_"," ")}</option>`).join("")}
+ </select>
+ <button onclick="loadReport()">Load Report</button>
+ </div>
+ <div id="reportResult"></div>
+ </div>`;
 }
+
 async function loadReport(){
- const view=$("reportSelect").value;const {data,error}=await sb.from(view).select("*").eq("company_id",currentCompany.id).limit(300);
- if(error)return $("reportResult").innerHTML=`<p class="small">Report error: ${esc(error.message)}</p>`;
- $("reportResult").innerHTML=simpleTable(data||[])
+ const view=$("reportSelect").value;
+ const {data,error}=await sb.from(view)
+  .select("*")
+  .eq("company_id",currentCompany.id)
+  .limit(300);
+
+ if(error){
+  $("reportResult").innerHTML=`<p class="small">Report error: ${esc(error.message)}</p>`;
+  return;
+ }
+ $("reportResult").innerHTML=simpleTable(data||[]);
 }
+
 async function renderUsers(){
- const {data,error}=await sb.from("company_members").select("*").eq("company_id",currentCompany.id);
+ const {data,error}=await sb.from("company_members")
+  .select("*")
+  .eq("company_id",currentCompany.id);
+
  if(error)throw error;
- $("content").innerHTML=`<div class="panel"><h3>Company Members & Roles</h3><p class="small">Role management is protected by your existing RLS and database policies. This page displays current membership only.</p>${simpleTable(data||[])}</div>`;
+
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Company Members & Roles</h3>
+ <p class="small">Role management is protected by your existing RLS and database policies. This page displays current membership only.</p>
+ ${simpleTable(data||[])}
+ </div>`;
 }
+
 async function renderSettings(){
- $("content").innerHTML=`<div class="panel"><h3>Preferences</h3><label>Display Language</label><select id="appLanguage" onchange="setLanguage(this.value)"><option value="en">English</option><option value="my">မြန်မာ</option><option value="th">ไทย</option></select><p class="small">Language selection is saved on this device. Company default language is managed in Company settings.</p></div>
- <div class="panel"><h3>Account</h3><p>${esc(currentUser.email)}</p><button class="danger" onclick="logout()">Sign Out</button></div>`;
+ $("content").innerHTML=`
+ <div class="panel">
+ <h3>Preferences</h3>
+ <label>Display Language</label>
+ <select id="appLanguage" onchange="setLanguage(this.value)">
+ <option value="en">English</option>
+ <option value="my">မြန်မာ</option>
+ <option value="th">ไทย</option>
+ </select>
+ <p class="small">Language selection is saved on this device. Company default language is managed in Company settings.</p>
+ </div>
+ <div class="panel">
+ <h3>Account</h3>
+ <p>${esc(currentUser.email)}</p>
+ <button class="danger" onclick="logout()">Sign Out</button>
+ </div>`;
+
  $("appLanguage").value=localStorage.getItem("hrvanta_language")||"en";
 }
-function setLanguage(v){localStorage.setItem("hrvanta_language",v);toast("Language preference saved. Full translations can be added in the next UI pass.")}
-function filterTable(id,q){
- const term=q.toLowerCase();document.querySelectorAll("#"+id+" tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(term)?"":"none")
+
+function setLanguage(v){
+ localStorage.setItem("hrvanta_language",v);
+ toast("Language preference saved. Full translations can be added in the next UI pass.");
 }
-async function refreshPage(){await loadPage();toast("Page refreshed.")}
+
+function filterTable(id,q){
+ const term=q.toLowerCase();
+ document.querySelectorAll("#"+id+" tbody tr").forEach(row=>{
+  row.style.display=row.innerText.toLowerCase().includes(term)?"":"none";
+ });
+}
+
+async function refreshPage(){
+ await loadPage();
+ toast("Page refreshed.");
+}
+
 sb.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){currentUser=null;$("app").style.display="none";$("authPage").style.display="flex"}
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  $("app").style.display="none";
+  $("authPage").style.display="flex";
+ }
 });
+
 (async()=>{
  const {data}=await sb.auth.getSession();
- if(data.session)await startApp();
- else{$("authPage").style.display="flex";$("app").style.display="none"}
+ if(data.session){
+  await startApp();
+ }else{
+  $("authPage").style.display="flex";
+  $("app").style.display="none";
+ }
 })();
+
+/* HRVANTA PWA SERVICE WORKER */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .then(()=>console.log("HRVANTA App Ready"))
+   .catch(error=>console.error("HRVANTA PWA Error:",error));
+ });
+}
 </script>
 </body>
 </html>
