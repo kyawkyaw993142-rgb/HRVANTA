@@ -168,10 +168,19 @@ async function loadTable(cfg){
  currentRows=data||[];renderRows(currentRows);
 }
 function renderRows(rows){
- const keys=rows.length?Object.keys(rows[0]).filter(k=>!['company_id','created_by','updated_by','user_id'].includes(k)).slice(0,8):((currentConfig.fields||[]).map(f=>f[0]));
- $('tableHead').innerHTML=`<tr>${keys.map(k=>`<th>${escapeHtml(k.replaceAll('_',' '))}</th>`).join('')||'<th>Records</th>'}</tr>`;
- $('tableBody').innerHTML=rows.length?rows.map(r=>`<tr>${keys.map(k=>{let val=fmt(r[k]);if(k.includes('status'))return `<td><span class="pill ${escapeHtml(String(val).toLowerCase())}">${escapeHtml(val)}</span></td>`;return `<td>${escapeHtml(val.length>60?val.slice(0,57)+'…':val)}</td>`;}).join('')}</tr>`).join(''):`<tr><td class="empty" colspan="${Math.max(keys.length,1)}">No records found yet.</td></tr>`;
- $('rowCount').textContent=`${rows.length} record${rows.length===1?'':'s'} (maximum 100 shown)`;
+ const isInternalId = k =>
+  k === 'id' || k.endsWith('_id') ||
+  ['created_by','updated_by','user_id'].includes(k);
+
+const keys=rows.length
+  ?Object.keys(rows[0]).filter(k=>!isInternalId(k)).slice(0,8)
+  :((currentConfig.fields||[]).map(f=>f[0]).filter(k=>!isInternalId(k)));
+
+$('tableHead').innerHTML=`<tr>${keys.map(k=>`<th>${escapeHtml(k.replaceAll('_',' '))}</th>`).join('')||'<th>Records</th>'}</tr>`;
+
+$('tableBody').innerHTML=rows.length?rows.map(r=>`<tr>${keys.map(k=>{let val=fmt(r[k]);if(k.includes('status'))return `<td><span class="pill ${escapeHtml(String(val).toLowerCase())}">${escapeHtml(val)}</span></td>`;return `<td>${escapeHtml(val.length>60?val.slice(0,57)+'…':val)}</td>`;}).join('')}</tr>`).join(''):`<tr><td class="empty" colspan="${Math.max(keys.length,1)}">No records found yet.</td></tr>`;
+
+$('rowCount').textContent=`${rows.length} record${rows.length===1?'':'s'} (maximum 100 shown)`;
 }
 function filterRows(){const term=$('tableSearch').value.toLowerCase();renderRows(currentRows.filter(r=>Object.values(r).some(v=>String(v??'').toLowerCase().includes(term))));}
 async function openAddModal(cfg){
