@@ -4,101 +4,387 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17365f">
 <title>HRVANTA | Human Resources & Payroll Management</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.container{width:100%;max-width:440px;background:white;border-radius:18px;padding:30px;box-shadow:0 8px 35px rgba(20,40,80,.10)}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6fb;color:#17243a;
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center;padding:20px
+}
+.container{
+ width:100%;max-width:440px;background:white;
+ border-radius:18px;padding:30px;
+ box-shadow:0 8px 35px rgba(20,40,80,.10)
+}
 .logo{text-align:center;margin-bottom:25px}
 .logo h1{color:#142b50;font-size:32px;margin:0;letter-spacing:2px}
 .logo p{color:#718096;font-size:13px;margin-top:8px}
-.tabs{display:flex;background:#edf1f7;border-radius:10px;padding:4px;margin-bottom:22px}
-.tabs button{width:50%;border:0;padding:12px;background:transparent;border-radius:8px;font-weight:bold;color:#607086;cursor:pointer}
+.tabs{
+ display:flex;background:#edf1f7;border-radius:10px;
+ padding:4px;margin-bottom:22px
+}
+.tabs button{
+ width:50%;border:0;padding:12px;background:transparent;
+ border-radius:8px;font-weight:bold;color:#607086;cursor:pointer
+}
 .tabs button.active{background:#17365f;color:white}
 label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #d8dfeb;border-radius:9px;font-size:15px;outline:none;background:white}
-input:focus,select:focus{border-color:#315f9e}
-.primary{width:100%;padding:14px;border:0;border-radius:9px;background:#17365f;color:white;font-size:15px;font-weight:bold;margin-top:22px;cursor:pointer}
-.primary:disabled{opacity:.6}
-.message{font-size:13px;margin-top:15px;line-height:1.5;word-break:break-word}
-.hidden{display:none}
+input{
+ width:100%;padding:13px;border:1px solid #d8dfeb;
+ border-radius:9px;font-size:15px;outline:none;background:white
+}
+input:focus{border-color:#315f9e}
+.primary{
+ width:100%;padding:14px;border:0;border-radius:9px;
+ background:#17365f;color:white;font-size:15px;
+ font-weight:bold;margin-top:22px;cursor:pointer
+}
+.primary:disabled{opacity:.6;cursor:not-allowed}
+.secondary{
+ width:100%;padding:12px;border:1px solid #d8dfeb;
+ border-radius:9px;background:white;color:#17365f;
+ font-weight:bold;margin-top:12px;cursor:pointer
+}
+.message{
+ font-size:13px;margin-top:15px;line-height:1.6;
+ word-break:break-word
+}
+.hidden{display:none!important}
 .small{text-align:center;color:#8792a3;font-size:11px;margin-top:24px}
+.account{
+ background:#edf5ff;border-radius:10px;padding:15px;
+ margin-top:15px;font-size:13px;line-height:1.7;
+ overflow-wrap:anywhere
+}
 </style>
 </head>
+
 <body>
 <div class="container">
-  <div class="logo">
-    <h1>HRVANTA</h1>
-    <p>Human Resources & Payroll Management</p>
-    <p>People. Performance. Precision.</p>
-  </div>
+
+ <div class="logo">
+  <h1>HRVANTA</h1>
+  <p>Human Resources & Payroll Management</p>
+  <p>People. Performance. Precision.</p>
+ </div>
+
+ <div id="authArea">
 
   <div class="tabs">
-    <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
-    <button id="registerTab" onclick="showForm('register')">Register</button>
+   <button id="loginTab" class="active" type="button"
+    onclick="showForm('login')">Login</button>
+   <button id="registerTab" type="button"
+    onclick="showForm('register')">Register</button>
   </div>
 
   <form id="loginForm">
-    <label>Email Address</label>
-    <input id="loginEmail" type="email" placeholder="Enter your email" required>
-    <label>Password</label>
-    <input id="loginPassword" type="password" placeholder="Enter your password" required>
-    <button class="primary" type="submit">Login</button>
+   <label>Email Address</label>
+   <input id="loginEmail" type="email"
+    placeholder="Enter your email" autocomplete="email" required>
+
+   <label>Password</label>
+   <input id="loginPassword" type="password"
+    placeholder="Enter your password"
+    autocomplete="current-password" required>
+
+   <button class="primary" id="loginButton" type="submit">
+    Login
+   </button>
+
+   <button class="secondary" type="button"
+    onclick="resetPassword()">
+    Forgot Password?
+   </button>
   </form>
 
   <form id="registerForm" class="hidden">
-    <label>Full Name</label>
-    <input id="fullName" type="text" placeholder="Enter your full name" required>
-    <label>Email Address</label>
-    <input id="registerEmail" type="email" placeholder="Enter your email" required>
-    <label>Password (minimum 8 characters)</label>
-    <input id="registerPassword" type="password" minlength="8" placeholder="Create a password" required>
-    <label>Confirm Password</label>
-    <input id="confirmPassword" type="password" minlength="8" placeholder="Confirm password" required>
-    <button class="primary" type="submit">Create Account</button>
+   <label>Full Name</label>
+   <input id="fullName" type="text"
+    placeholder="Enter your full name"
+    autocomplete="name" maxlength="100" required>
+
+   <label>Email Address</label>
+   <input id="registerEmail" type="email"
+    placeholder="Enter your email"
+    autocomplete="email" required>
+
+   <label>Password (minimum 8 characters)</label>
+   <input id="registerPassword" type="password"
+    minlength="8" placeholder="Create a password"
+    autocomplete="new-password" required>
+
+   <label>Confirm Password</label>
+   <input id="confirmPassword" type="password"
+    minlength="8" placeholder="Confirm password"
+    autocomplete="new-password" required>
+
+   <button class="primary" id="registerButton" type="submit">
+    Create Owner Account
+   </button>
   </form>
 
-  <div id="message" class="message"></div>
-  <div class="small">HRVANTA © 2026 | Secure HR Management</div>
+ </div>
+
+ <div id="accountArea" class="hidden">
+  <div class="account">
+   <strong>Login Successful</strong>
+   <p id="accountEmail"></p>
+   <p>Your HRVANTA account is connected.</p>
+   <p>Company setup and Dashboard will be available in the next development step.</p>
+  </div>
+
+  <button class="primary" id="logoutButton" type="button">
+   Logout
+  </button>
+ </div>
+
+ <div id="message" class="message" role="status"
+  aria-live="polite"></div>
+
+ <div class="small">
+  HRVANTA © 2026 | Secure HR Management
+ </div>
+
 </div>
 
+<!-- Supabase JavaScript Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL = "https://rlhtwarfvhqzeszolarw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
+"use strict";
 
-function showForm(type){
-  document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
-  document.getElementById("registerForm").classList.toggle("hidden",type!=="register");
-  document.getElementById("loginTab").classList.toggle("active",type==="login");
-  document.getElementById("registerTab").classList.toggle("active",type==="register");
-  document.getElementById("message").textContent="";
+// HRVANTA Supabase Configuration
+const SUPABASE_URL =
+ "https://rlhtwarfvhqzeszolarw.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
+
+const SITE_URL =
+ "https://kyawkyaw993142-rgb.github.io/HRVANTA/";
+
+// Initialize Supabase
+const supabaseClient =
+ window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (id) => document.getElementById(id);
+
+// Display messages
+function showMessage(text, success=false) {
+ const box = $("message");
+ box.textContent = text;
+ box.style.color = success ? "#16834a" : "#c0392b";
 }
 
-function showMessage(text,success=false){
-  const box=document.getElementById("message");
-  box.textContent=text;
-  box.style.color=success?"#16834a":"#c0392b";
+// Loading button
+function setLoading(button, loading, normalText) {
+ button.disabled = loading;
+ button.textContent = loading ? "Please wait..." : normalText;
 }
 
-document.getElementById("loginForm").addEventListener("submit",async function(e){
-  e.preventDefault();
-  showMessage("Supabase connection will be configured in the next step.",true);
+// Switch Login / Register
+function showForm(type) {
+ $("loginForm").classList.toggle("hidden", type !== "login");
+ $("registerForm").classList.toggle("hidden", type !== "register");
+
+ $("loginTab").classList.toggle("active", type === "login");
+ $("registerTab").classList.toggle("active", type === "register");
+
+ showMessage("");
+}
+
+// Show logged-in account
+function showAccount(user) {
+ $("authArea").classList.add("hidden");
+ $("accountArea").classList.remove("hidden");
+
+ $("accountEmail").textContent =
+ "Email: " + (user.email || "Unknown");
+
+ showMessage("You are successfully signed in.", true);
+}
+
+// Show login screen
+function showLoginScreen() {
+ $("authArea").classList.remove("hidden");
+ $("accountArea").classList.add("hidden");
+}
+
+// Register Owner
+$("registerForm").addEventListener("submit", async function(e) {
+ e.preventDefault();
+
+ const fullName = $("fullName").value.trim();
+ const email = $("registerEmail").value.trim();
+ const password = $("registerPassword").value;
+ const confirm = $("confirmPassword").value;
+
+ if (!fullName) {
+  showMessage("Please enter your full name.");
+  return;
+ }
+
+ if (password.length < 8) {
+  showMessage("Password must contain at least 8 characters.");
+  return;
+ }
+
+ if (password !== confirm) {
+  showMessage("Passwords do not match.");
+  return;
+ }
+
+ const button = $("registerButton");
+ setLoading(button, true, "Create Owner Account");
+ showMessage("");
+
+ try {
+  const { data, error } = await supabaseClient.auth.signUp({
+   email: email,
+   password: password,
+   options: {
+    data: {
+     full_name: fullName,
+     account_type: "owner"
+    },
+    emailRedirectTo: SITE_URL
+   }
+  });
+
+  if (error) throw error;
+
+  if (data.session && data.user) {
+   showAccount(data.user);
+   showMessage("Owner account created successfully.", true);
+  } else {
+   showMessage(
+    "Registration successful! Please check your email and click the confirmation link before logging in.",
+    true
+   );
+   $("registerForm").reset();
+  }
+
+ } catch (error) {
+  showMessage("Registration failed: " + error.message);
+ } finally {
+  setLoading(button, false, "Create Owner Account");
+ }
 });
 
-document.getElementById("registerForm").addEventListener("submit",async function(e){
-  e.preventDefault();
-  const password=document.getElementById("registerPassword").value;
-  const confirm=document.getElementById("confirmPassword").value;
-  if(password.length<8){
-    showMessage("Password must contain at least 8 characters.");
-    return;
+// Login
+$("loginForm").addEventListener("submit", async function(e) {
+ e.preventDefault();
+
+ const email = $("loginEmail").value.trim();
+ const password = $("loginPassword").value;
+
+ const button = $("loginButton");
+ setLoading(button, true, "Login");
+ showMessage("");
+
+ try {
+  const { data, error } =
+   await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+   });
+
+  if (error) throw error;
+
+  if (data.user) {
+   showAccount(data.user);
+   showMessage("Login successful.", true);
   }
-  if(password!==confirm){
-    showMessage("Passwords do not match.");
-    return;
-  }
-  showMessage("Account registration will be connected in the next step.",true);
+
+ } catch (error) {
+  showMessage("Login failed: " + error.message);
+ } finally {
+  setLoading(button, false, "Login");
+ }
 });
+
+// Password Reset
+async function resetPassword() {
+ const email = $("loginEmail").value.trim();
+
+ if (!email) {
+  showMessage("Please enter your email address first.");
+  $("loginEmail").focus();
+  return;
+ }
+
+ try {
+  const { error } =
+   await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: SITE_URL
+   });
+
+  if (error) throw error;
+
+  showMessage(
+   "Password reset email sent. Please check your inbox.",
+   true
+  );
+
+ } catch (error) {
+  showMessage("Password reset failed: " + error.message);
+ }
+}
+
+// Logout
+$("logoutButton").addEventListener("click", async function() {
+ this.disabled = true;
+
+ try {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) throw error;
+
+  showLoginScreen();
+  showForm("login");
+  showMessage("You have logged out successfully.", true);
+
+ } catch (error) {
+  showMessage("Logout failed: " + error.message);
+ } finally {
+  this.disabled = false;
+ }
+});
+
+// Restore existing login session
+async function initializeApp() {
+ try {
+  const { data, error } =
+   await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  if (data.session && data.session.user) {
+   showAccount(data.session.user);
+  }
+
+ } catch (error) {
+  showMessage("Connection error: " + error.message);
+ }
+}
+
+// Listen for authentication changes
+supabaseClient.auth.onAuthStateChange((event, session) => {
+ if (event === "SIGNED_IN" && session) {
+  showAccount(session.user);
+ }
+
+ if (event === "SIGNED_OUT") {
+  showLoginScreen();
+ }
+});
+
+// Start application
+initializeApp();
+
 </script>
 </body>
 </html>
