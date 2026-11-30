@@ -4,387 +4,336 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#17365f">
-<title>HRVANTA | Human Resources & Payroll Management</title>
-
+<meta name="theme-color" content="#142b50">
+<title>HRVANTA | HR & Payroll</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{
+ --navy:#142b50;--blue:#24569a;--bg:#f3f6fb;
+ --white:#fff;--muted:#718096;--border:#e5eaf1;
+}
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f3f6fb;color:#17243a;
- min-height:100vh;display:flex;
- align-items:center;justify-content:center;padding:20px
-}
-.container{
- width:100%;max-width:440px;background:white;
- border-radius:18px;padding:30px;
- box-shadow:0 8px 35px rgba(20,40,80,.10)
-}
-.logo{text-align:center;margin-bottom:25px}
-.logo h1{color:#142b50;font-size:32px;margin:0;letter-spacing:2px}
-.logo p{color:#718096;font-size:13px;margin-top:8px}
-.tabs{
- display:flex;background:#edf1f7;border-radius:10px;
- padding:4px;margin-bottom:22px
-}
-.tabs button{
- width:50%;border:0;padding:12px;background:transparent;
- border-radius:8px;font-weight:bold;color:#607086;cursor:pointer
-}
-.tabs button.active{background:#17365f;color:white}
-label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
-input{
- width:100%;padding:13px;border:1px solid #d8dfeb;
- border-radius:9px;font-size:15px;outline:none;background:white
-}
-input:focus{border-color:#315f9e}
-.primary{
- width:100%;padding:14px;border:0;border-radius:9px;
- background:#17365f;color:white;font-size:15px;
- font-weight:bold;margin-top:22px;cursor:pointer
-}
-.primary:disabled{opacity:.6;cursor:not-allowed}
-.secondary{
- width:100%;padding:12px;border:1px solid #d8dfeb;
- border-radius:9px;background:white;color:#17365f;
- font-weight:bold;margin-top:12px;cursor:pointer
-}
-.message{
- font-size:13px;margin-top:15px;line-height:1.6;
- word-break:break-word
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17243a}
+button,input{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.small{text-align:center;color:#8792a3;font-size:11px;margin-top:24px}
-.account{
- background:#edf5ff;border-radius:10px;padding:15px;
- margin-top:15px;font-size:13px;line-height:1.7;
- overflow-wrap:anywhere
+
+/* AUTH */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:white;width:100%;max-width:430px;padding:30px;border-radius:18px;box-shadow:0 8px 35px #142b5015}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{margin:0;color:var(--navy);font-size:32px;letter-spacing:2px}
+.logo p{color:var(--muted);font-size:13px}
+.tabs{display:flex;background:#edf1f7;padding:4px;border-radius:10px;margin-bottom:20px}
+.tabs button{width:50%;border:0;padding:12px;border-radius:8px;background:transparent;color:#607086;font-weight:bold}
+.tabs button.active{background:var(--navy);color:white}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
+input{width:100%;padding:13px;border:1px solid #d8dfeb;border-radius:9px}
+.primary{background:var(--navy);color:white;border:0;border-radius:9px;padding:14px;width:100%;font-weight:bold;margin-top:20px}
+.secondary{background:white;border:1px solid var(--border);padding:12px;width:100%;border-radius:9px;margin-top:10px;color:var(--navy)}
+.message{font-size:13px;line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
+.small{text-align:center;color:#8792a3;font-size:11px;margin-top:22px}
+
+/* APPLICATION */
+.app{min-height:100vh}
+.topbar{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold;color:var(--navy);font-size:21px;letter-spacing:1px}
+.brand-mark{background:var(--navy);color:white;padding:8px 10px;border-radius:8px}
+.top-right{display:flex;align-items:center;gap:14px}
+.user-label{font-size:13px;color:#526178;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.logout{border:1px solid var(--border);background:white;padding:9px 13px;border-radius:8px;color:var(--navy);font-weight:bold}
+.mobile-menu{display:none;border:0;background:white;color:var(--navy);font-size:23px}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{width:245px;background:var(--navy);color:white;padding:22px 14px;flex-shrink:0}
+.side-label{font-size:10px;color:#aabbd2;letter-spacing:1.5px;padding:12px 12px}
+.nav-btn{width:100%;border:0;background:transparent;color:#d6e0ef;text-align:left;padding:12px;border-radius:8px;margin:3px 0;font-size:13px;display:flex;gap:12px;align-items:center}
+.nav-btn:hover,.nav-btn.active{background:#294a76;color:white}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.main{flex:1;padding:28px;min-width:0}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.page-heading h2{margin:0;color:var(--navy);font-size:24px}
+.page-heading p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.role-pill{background:#e8f0fc;color:#24569a;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.welcome{background:linear-gradient(110deg,#142b50,#28568e);color:white;border-radius:14px;padding:24px;margin-bottom:22px}
+.welcome h2{margin:0 0 8px;font-size:21px}
+.welcome p{margin:0;color:#d5e1f1;font-size:13px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat-card,.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:19px}
+.stat-card .stat-name{font-size:12px;color:var(--muted)}
+.stat-card .stat-number{font-size:27px;font-weight:bold;color:var(--navy);margin-top:12px}
+.stat-note{font-size:11px;color:#8b96a7;margin-top:6px}
+.content-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.panel h3{margin:0 0 16px;color:var(--navy);font-size:15px}
+.activity{padding:13px 0;border-top:1px solid var(--border);font-size:13px;color:#617087;line-height:1.6}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-btn{border:1px solid var(--border);background:#f8faff;border-radius:9px;padding:15px 10px;text-align:left;color:var(--navy);font-size:12px;font-weight:bold}
+.quick-btn:hover{border-color:#8ca9d0;background:#eff5ff}
+.module-panel{background:white;border:1px solid var(--border);border-radius:12px;padding:22px;min-height:220px}
+.module-panel h3{color:var(--navy);margin-top:0}
+.module-panel p{color:var(--muted);font-size:14px;line-height:1.7}
+.module-status{display:inline-block;background:#fff4dd;color:#8b6419;padding:7px 10px;border-radius:7px;font-size:11px;margin-top:8px}
+.footer{text-align:center;color:#9aa5b5;font-size:11px;margin-top:25px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .topbar{padding:0 14px;height:60px}
+ .mobile-menu{display:block}
+ .brand{font-size:18px}
+ .user-label{display:none}
+ .layout{min-height:calc(100vh - 60px)}
+ .sidebar{display:none;position:fixed;top:60px;bottom:0;left:0;z-index:20;width:260px;overflow:auto;box-shadow:8px 0 25px #0002}
+ .sidebar.open{display:block}
+ .main{padding:19px 14px}
+ .page-heading h2{font-size:21px}
+ .stats{gap:10px}
+ .stat-card{padding:14px}
+ .stat-card .stat-number{font-size:23px}
+ .welcome{padding:19px}
 }
 </style>
 </head>
-
 <body>
-<div class="container">
 
- <div class="logo">
-  <h1>HRVANTA</h1>
-  <p>Human Resources & Payroll Management</p>
-  <p>People. Performance. Precision.</p>
- </div>
-
- <div id="authArea">
-
-  <div class="tabs">
-   <button id="loginTab" class="active" type="button"
-    onclick="showForm('login')">Login</button>
-   <button id="registerTab" type="button"
-    onclick="showForm('register')">Register</button>
+<!-- LOGIN AND REGISTER -->
+<div id="authScreen" class="auth-wrap">
+ <div class="auth-card">
+  <div class="logo">
+   <h1>HRVANTA</h1>
+   <p>Human Resources & Payroll Management</p>
+   <p>People. Performance. Precision.</p>
   </div>
-
+  <div class="tabs">
+   <button id="loginTab" class="active" type="button" onclick="showForm('login')">Login</button>
+   <button id="registerTab" type="button" onclick="showForm('register')">Register</button>
+  </div>
   <form id="loginForm">
    <label>Email Address</label>
-   <input id="loginEmail" type="email"
-    placeholder="Enter your email" autocomplete="email" required>
-
+   <input id="loginEmail" type="email" placeholder="Enter your email" required>
    <label>Password</label>
-   <input id="loginPassword" type="password"
-    placeholder="Enter your password"
-    autocomplete="current-password" required>
-
-   <button class="primary" id="loginButton" type="submit">
-    Login
-   </button>
-
-   <button class="secondary" type="button"
-    onclick="resetPassword()">
-    Forgot Password?
-   </button>
+   <input id="loginPassword" type="password" placeholder="Enter your password" required>
+   <button class="primary" id="loginButton">Login</button>
+   <button class="secondary" type="button" onclick="resetPassword()">Forgot Password?</button>
   </form>
-
   <form id="registerForm" class="hidden">
    <label>Full Name</label>
-   <input id="fullName" type="text"
-    placeholder="Enter your full name"
-    autocomplete="name" maxlength="100" required>
-
+   <input id="fullName" type="text" placeholder="Enter your full name" required>
    <label>Email Address</label>
-   <input id="registerEmail" type="email"
-    placeholder="Enter your email"
-    autocomplete="email" required>
-
+   <input id="registerEmail" type="email" placeholder="Enter your email" required>
    <label>Password (minimum 8 characters)</label>
-   <input id="registerPassword" type="password"
-    minlength="8" placeholder="Create a password"
-    autocomplete="new-password" required>
-
+   <input id="registerPassword" type="password" minlength="8" required>
    <label>Confirm Password</label>
-   <input id="confirmPassword" type="password"
-    minlength="8" placeholder="Confirm password"
-    autocomplete="new-password" required>
-
-   <button class="primary" id="registerButton" type="submit">
-    Create Owner Account
-   </button>
+   <input id="confirmPassword" type="password" minlength="8" required>
+   <button class="primary" id="registerButton">Create Owner Account</button>
   </form>
-
+  <div id="message" class="message" role="status"></div>
+  <div class="small">HRVANTA © 2026 | Secure HR Management</div>
  </div>
-
- <div id="accountArea" class="hidden">
-  <div class="account">
-   <strong>Login Successful</strong>
-   <p id="accountEmail"></p>
-   <p>Your HRVANTA account is connected.</p>
-   <p>Company setup and Dashboard will be available in the next development step.</p>
-  </div>
-
-  <button class="primary" id="logoutButton" type="button">
-   Logout
-  </button>
- </div>
-
- <div id="message" class="message" role="status"
-  aria-live="polite"></div>
-
- <div class="small">
-  HRVANTA © 2026 | Secure HR Management
- </div>
-
 </div>
 
-<!-- Supabase JavaScript Library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- OWNER DASHBOARD -->
+<div id="appScreen" class="app hidden">
+ <header class="topbar">
+  <div class="brand"><span class="brand-mark">H</span> HRVANTA</div>
+  <div class="top-right">
+   <button class="mobile-menu" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+   <span class="user-label" id="userEmail"></span>
+   <button class="logout" onclick="logout()">Logout</button>
+  </div>
+ </header>
+
+ <div class="layout">
+  <aside class="sidebar" id="sidebar">
+   <div class="side-label">MAIN MENU</div>
+   <button class="nav-btn active" onclick="navigate('Overview',this)"><span class="nav-icon">▦</span> Overview</button>
+   <button class="nav-btn" onclick="navigate('Employees',this)"><span class="nav-icon">♙</span> Employees</button>
+   <button class="nav-btn" onclick="navigate('Departments',this)"><span class="nav-icon">▤</span> Departments</button>
+   <button class="nav-btn" onclick="navigate('Attendance',this)"><span class="nav-icon">◷</span> Attendance</button>
+   <button class="nav-btn" onclick="navigate('Shifts & Schedules',this)"><span class="nav-icon">▦</span> Shifts & Schedules</button>
+   <button class="nav-btn" onclick="navigate('Leave Management',this)"><span class="nav-icon">◇</span> Leave Management</button>
+   <button class="nav-btn" onclick="navigate('Overtime',this)"><span class="nav-icon">◴</span> Overtime</button>
+   <div class="side-label">PEOPLE & PAYROLL</div>
+   <button class="nav-btn" onclick="navigate('Payroll',this)"><span class="nav-icon">฿</span> Payroll</button>
+   <button class="nav-btn" onclick="navigate('Recruitment',this)"><span class="nav-icon">♧</span> Recruitment</button>
+   <button class="nav-btn" onclick="navigate('Documents',this)"><span class="nav-icon">▣</span> Documents</button>
+   <button class="nav-btn" onclick="navigate('Reports',this)"><span class="nav-icon">▥</span> Reports</button>
+   <div class="side-label">CONFIGURATION</div>
+   <button class="nav-btn" onclick="navigate('Company Settings',this)"><span class="nav-icon">⚙</span> Company Settings</button>
+   <button class="nav-btn" onclick="navigate('User Permissions',this)"><span class="nav-icon">♧</span> User Permissions</button>
+  </aside>
+
+  <main class="main">
+   <section id="overviewPage">
+    <div class="page-heading">
+     <div><h2>Owner Dashboard</h2><p>Human Resources Management Overview</p></div>
+     <span class="role-pill">OWNER</span>
+    </div>
+    <div class="welcome">
+     <h2 id="welcomeName">Welcome to HRVANTA</h2>
+     <p>Manage your people, attendance and payroll from one workspace.</p>
+    </div>
+    <div class="stats">
+     <div class="stat-card"><div class="stat-name">Total Employees</div><div class="stat-number">0</div><div class="stat-note">Employee records</div></div>
+     <div class="stat-card"><div class="stat-name">Present Today</div><div class="stat-number">0</div><div class="stat-note">Attendance records</div></div>
+     <div class="stat-card"><div class="stat-name">Pending Leave</div><div class="stat-number">0</div><div class="stat-note">Requests to review</div></div>
+     <div class="stat-card"><div class="stat-name">Payroll Status</div><div class="stat-number" style="font-size:19px">Not Started</div><div class="stat-note">Current payroll period</div></div>
+    </div>
+    <div class="content-grid">
+     <div class="panel">
+      <h3>Workspace Activity</h3>
+      <div class="activity">Welcome to your HRVANTA workspace.</div>
+      <div class="activity">Your company setup will be available in the next development step.</div>
+      <div class="activity">Employee and payroll data will appear after database integration.</div>
+     </div>
+     <div class="panel">
+      <h3>Quick Access</h3>
+      <div class="quick-grid">
+       <button class="quick-btn" onclick="navigateByName('Employees')">＋ Add Employee</button>
+       <button class="quick-btn" onclick="navigateByName('Attendance')">◷ Attendance</button>
+       <button class="quick-btn" onclick="navigateByName('Payroll')">฿ Payroll</button>
+       <button class="quick-btn" onclick="navigateByName('Leave Management')">◇ Leave Requests</button>
+      </div>
+     </div>
+    </div>
+   </section>
+
+   <section id="modulePage" class="hidden">
+    <div class="page-heading">
+     <div><h2 id="moduleTitle">Module</h2><p>HRVANTA Management Workspace</p></div>
+     <span class="role-pill">OWNER</span>
+    </div>
+    <div class="module-panel">
+     <h3 id="moduleHeading">Module</h3>
+     <p id="moduleDescription">This module will be connected to your company database.</p>
+     <span class="module-status">Development in progress</span>
+    </div>
+   </section>
+
+   <div class="footer">HRVANTA © 2026 · People. Performance. Precision.</div>
+  </main>
+ </div>
+</div>
 
 <script>
-"use strict";
+const SUPABASE_URL="https://rlhtwarfvhqzeszolarw.supabase.co";
+const SUPABASE_KEY="sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
+const SITE_URL="https://kyawkyaw993142-rgb.github.io/HRVANTA/";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-// HRVANTA Supabase Configuration
-const SUPABASE_URL =
- "https://rlhtwarfvhqzeszolarw.supabase.co";
+const $=id=>document.getElementById(id);
 
-const SUPABASE_KEY =
- "sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
-
-const SITE_URL =
- "https://kyawkyaw993142-rgb.github.io/HRVANTA/";
-
-// Initialize Supabase
-const supabaseClient =
- window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const $ = (id) => document.getElementById(id);
-
-// Display messages
-function showMessage(text, success=false) {
- const box = $("message");
- box.textContent = text;
- box.style.color = success ? "#16834a" : "#c0392b";
+function message(text,success=false){
+ $("message").textContent=text;
+ $("message").style.color=success?"#16834a":"#c0392b";
 }
-
-// Loading button
-function setLoading(button, loading, normalText) {
- button.disabled = loading;
- button.textContent = loading ? "Please wait..." : normalText;
+function showForm(type){
+ $("loginForm").classList.toggle("hidden",type!=="login");
+ $("registerForm").classList.toggle("hidden",type!=="register");
+ $("loginTab").classList.toggle("active",type==="login");
+ $("registerTab").classList.toggle("active",type==="register");
+ message("");
 }
-
-// Switch Login / Register
-function showForm(type) {
- $("loginForm").classList.toggle("hidden", type !== "login");
- $("registerForm").classList.toggle("hidden", type !== "register");
-
- $("loginTab").classList.toggle("active", type === "login");
- $("registerTab").classList.toggle("active", type === "register");
-
- showMessage("");
+function showApp(user){
+ $("authScreen").classList.add("hidden");
+ $("appScreen").classList.remove("hidden");
+ $("userEmail").textContent=user.email||"Owner";
+ const name=user.user_metadata?.full_name||"Owner";
+ $("welcomeName").textContent="Welcome, "+name;
 }
-
-// Show logged-in account
-function showAccount(user) {
- $("authArea").classList.add("hidden");
- $("accountArea").classList.remove("hidden");
-
- $("accountEmail").textContent =
- "Email: " + (user.email || "Unknown");
-
- showMessage("You are successfully signed in.", true);
+function showAuth(){
+ $("appScreen").classList.add("hidden");
+ $("authScreen").classList.remove("hidden");
+ showForm("login");
 }
-
-// Show login screen
-function showLoginScreen() {
- $("authArea").classList.remove("hidden");
- $("accountArea").classList.add("hidden");
-}
-
-// Register Owner
-$("registerForm").addEventListener("submit", async function(e) {
+$("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- const fullName = $("fullName").value.trim();
- const email = $("registerEmail").value.trim();
- const password = $("registerPassword").value;
- const confirm = $("confirmPassword").value;
-
- if (!fullName) {
-  showMessage("Please enter your full name.");
-  return;
- }
-
- if (password.length < 8) {
-  showMessage("Password must contain at least 8 characters.");
-  return;
- }
-
- if (password !== confirm) {
-  showMessage("Passwords do not match.");
-  return;
- }
-
- const button = $("registerButton");
- setLoading(button, true, "Create Owner Account");
- showMessage("");
-
- try {
-  const { data, error } = await supabaseClient.auth.signUp({
-   email: email,
-   password: password,
-   options: {
-    data: {
-     full_name: fullName,
-     account_type: "owner"
-    },
-    emailRedirectTo: SITE_URL
-   }
+ const name=$("fullName").value.trim();
+ const email=$("registerEmail").value.trim();
+ const password=$("registerPassword").value;
+ if(password!==$("confirmPassword").value){message("Passwords do not match.");return}
+ const btn=$("registerButton");btn.disabled=true;btn.textContent="Please wait...";
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,password,
+   options:{data:{full_name:name,account_type:"owner"},emailRedirectTo:SITE_URL}
   });
-
-  if (error) throw error;
-
-  if (data.session && data.user) {
-   showAccount(data.user);
-   showMessage("Owner account created successfully.", true);
-  } else {
-   showMessage(
-    "Registration successful! Please check your email and click the confirmation link before logging in.",
-    true
-   );
+  if(error)throw error;
+  if(data.session&&data.user){showApp(data.user)}
+  else{
+   message("Registration successful. Please check your email and confirm your account before logging in.",true);
    $("registerForm").reset();
   }
-
- } catch (error) {
-  showMessage("Registration failed: " + error.message);
- } finally {
-  setLoading(button, false, "Create Owner Account");
- }
+ }catch(err){message("Registration failed: "+err.message)}
+ finally{btn.disabled=false;btn.textContent="Create Owner Account"}
 });
-
-// Login
-$("loginForm").addEventListener("submit", async function(e) {
+$("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- const email = $("loginEmail").value.trim();
- const password = $("loginPassword").value;
-
- const button = $("loginButton");
- setLoading(button, true, "Login");
- showMessage("");
-
- try {
-  const { data, error } =
-   await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-   });
-
-  if (error) throw error;
-
-  if (data.user) {
-   showAccount(data.user);
-   showMessage("Login successful.", true);
-  }
-
- } catch (error) {
-  showMessage("Login failed: " + error.message);
- } finally {
-  setLoading(button, false, "Login");
- }
+ const btn=$("loginButton");btn.disabled=true;btn.textContent="Please wait...";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("loginEmail").value.trim(),
+   password:$("loginPassword").value
+  });
+  if(error)throw error;
+  showApp(data.user);
+ }catch(err){message("Login failed: "+err.message)}
+ finally{btn.disabled=false;btn.textContent="Login"}
 });
-
-// Password Reset
-async function resetPassword() {
- const email = $("loginEmail").value.trim();
-
- if (!email) {
-  showMessage("Please enter your email address first.");
-  $("loginEmail").focus();
-  return;
- }
-
- try {
-  const { error } =
-   await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: SITE_URL
-   });
-
-  if (error) throw error;
-
-  showMessage(
-   "Password reset email sent. Please check your inbox.",
-   true
-  );
-
- } catch (error) {
-  showMessage("Password reset failed: " + error.message);
- }
+async function resetPassword(){
+ const email=$("loginEmail").value.trim();
+ if(!email){message("Enter your email address first.");return}
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});
+  if(error)throw error;
+  message("Password reset email sent. Check your inbox.",true);
+ }catch(err){message("Reset failed: "+err.message)}
 }
-
-// Logout
-$("logoutButton").addEventListener("click", async function() {
- this.disabled = true;
-
- try {
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) throw error;
-
-  showLoginScreen();
-  showForm("login");
-  showMessage("You have logged out successfully.", true);
-
- } catch (error) {
-  showMessage("Logout failed: " + error.message);
- } finally {
-  this.disabled = false;
- }
-});
-
-// Restore existing login session
-async function initializeApp() {
- try {
-  const { data, error } =
-   await supabaseClient.auth.getSession();
-
-  if (error) throw error;
-
-  if (data.session && data.session.user) {
-   showAccount(data.session.user);
-  }
-
- } catch (error) {
-  showMessage("Connection error: " + error.message);
- }
+async function logout(){
+ const {error}=await db.auth.signOut();
+ if(error){message(error.message);return}
+ showAuth();
 }
-
-// Listen for authentication changes
-supabaseClient.auth.onAuthStateChange((event, session) => {
- if (event === "SIGNED_IN" && session) {
-  showAccount(session.user);
+function toggleSidebar(){$("sidebar").classList.toggle("open")}
+const descriptions={
+ "Employees":"Create employee profiles, manage personal details, employee IDs, employment status and employee records.",
+ "Departments":"Set up company departments, positions and reporting structures.",
+ "Attendance":"Manage check-in and check-out, attendance records, corrections and monthly summaries.",
+ "Shifts & Schedules":"Create work shifts, weekly schedules and employee shift assignments.",
+ "Leave Management":"Configure leave types, balances, requests and approval workflows.",
+ "Overtime":"Review overtime requests, approved hours and overtime rate rules.",
+ "Payroll":"Manage salary profiles, payroll periods, earnings, deductions, tax, social security and payslips.",
+ "Recruitment":"Manage job vacancies, applicants, interviews and hiring records.",
+ "Documents":"Store employee documents securely and manage expiry alerts.",
+ "Reports":"View attendance, payroll, leave, overtime and employee reports.",
+ "Company Settings":"Configure company profile, country, currency, language and HR policies.",
+ "User Permissions":"Manage Owner, HR, Payroll Officer, Manager and Employee access permissions."
+};
+function navigate(name,button){
+ $("overviewPage").classList.toggle("hidden",name!=="Overview");
+ $("modulePage").classList.toggle("hidden",name==="Overview");
+ if(name!=="Overview"){
+  $("moduleTitle").textContent=name;
+  $("moduleHeading").textContent=name;
+  $("moduleDescription").textContent=descriptions[name]||"Manage "+name+" in HRVANTA.";
  }
-
- if (event === "SIGNED_OUT") {
-  showLoginScreen();
- }
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ $("sidebar").classList.remove("open");
+}
+function navigateByName(name){
+ const btn=[...document.querySelectorAll(".nav-btn")].find(b=>b.textContent.trim().includes(name));
+ navigate(name,btn);
+}
+async function start(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session)showApp(data.session.user);
+ }catch(err){message("Connection error: "+err.message)}
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"&&session)showApp(session.user);
+ if(event==="SIGNED_OUT")showAuth();
 });
-
-// Start application
-initializeApp();
-
+start();
 </script>
 </body>
 </html>
