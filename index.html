@@ -8,365 +8,372 @@
 <title>HRVANTA | Human Resources & Payroll</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
- --navy:#101d3a;--blue:#315efb;--light:#f4f6fb;
- --white:#fff;--text:#18233b;--muted:#718096;
- --border:#e5e9f2;--green:#159b69;--red:#dc4555;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--light);font-family:Arial,sans-serif;color:var(--text)}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.auth-card{background:white;padding:30px;border-radius:18px;width:100%;max-width:420px;box-shadow:0 10px 40px #10204015}
-.logo{font-size:27px;font-weight:900;color:var(--navy);letter-spacing:1px}
-.logo span{color:var(--blue)}
-.sub{color:var(--muted);font-size:13px;margin:8px 0 25px}
-.field{margin:14px 0}
-label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:#fff;outline:none}
+:root{--navy:#101d3a;--blue:#315efb;--bg:#f3f6fb;--white:#fff;--text:#17233c;--muted:#718096;--line:#e5eaf2;--green:#15966a;--red:#d94b55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:600}
+button.secondary{background:#eaf0ff;color:#244bd1}button.danger{background:#fff0f0;color:#c33}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-.btn{border:0;border-radius:9px;padding:12px 16px;font-weight:700}
-.primary{background:var(--blue);color:white}
-.secondary{background:#edf1ff;color:var(--blue)}
-.danger{background:#fff0f1;color:var(--red)}
-.full{width:100%}
-.auth-links{display:flex;justify-content:space-between;margin-top:18px;font-size:13px}
-a{color:var(--blue);cursor:pointer}
-.error{color:var(--red);font-size:13px;margin:10px 0}
-.success{color:var(--green);font-size:13px;margin:10px 0}
-.app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:var(--navy);color:white;padding:22px 14px;flex-shrink:0}
-.sidebar .logo{color:white;padding:0 12px 22px}
-.company-label{font-size:11px;color:#aebbd4;padding:12px}
-.nav button{width:100%;text-align:left;padding:12px;border:0;background:transparent;color:#d5deef;border-radius:8px;margin:2px 0}
-.nav button:hover,.nav button.active{background:#263b68;color:white}
-.main{flex:1;min-width:0}
-.topbar{height:68px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
-.topbar strong{font-size:15px}
-.content{padding:24px;max-width:1400px;margin:auto}
-.page-title{font-size:24px;font-weight:800;margin-bottom:6px}
-.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:22px 0}
-.card{background:white;border:1px solid var(--border);border-radius:13px;padding:18px}
-.kpi{font-size:25px;font-weight:800;margin:12px 0 5px}
-.card-title{font-size:13px;color:var(--muted)}
-.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:18px;margin:16px 0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px}
-th{color:var(--muted);background:#fafbfe}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.small{padding:7px 10px;font-size:12px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf1ff;color:var(--blue);font-size:11px}
-#toast{position:fixed;bottom:20px;right:20px;background:#17233d;color:white;padding:13px 18px;border-radius:10px;display:none;z-index:99}
-.mobile-menu{display:none}
-@media(max-width:850px){
- .sidebar{position:fixed;z-index:20;left:-260px;top:0;bottom:0;transition:.2s}
- .sidebar.open{left:0}
- .mobile-menu{display:inline-block}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .content{padding:15px}
-}
-@media(max-width:480px){
- .grid{grid-template-columns:1fr 1fr;gap:9px}
- .card{padding:13px}
- .kpi{font-size:20px}
- .form-grid{grid-template-columns:1fr}
- .topbar{padding:0 12px}
-}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 6px}
+.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.hidden{display:none!important}
+#authPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#101d3a,#244c91)}
+.auth-card{background:white;border-radius:20px;padding:28px;width:100%;max-width:430px;box-shadow:0 20px 60px #0003}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--navy)}.brand span{color:var(--blue)}
+.tagline{font-size:12px;color:var(--muted);margin:5px 0 22px}
+#app{display:none;min-height:100vh}.sidebar{width:245px;background:var(--navy);color:white;position:fixed;inset:0 auto 0 0;padding:20px 14px;overflow:auto;z-index:5}
+.sidebar .brand{color:white;padding:5px 10px 2px}.sidebar .brand span{color:#8eacff}
+.nav-label{font-size:10px;color:#91a0bb;margin:23px 10px 8px;text-transform:uppercase;letter-spacing:1.2px}
+.nav{width:100%;text-align:left;background:transparent;color:#c6d0e3;padding:11px 12px;margin:2px 0;border-radius:8px;font-weight:500}
+.nav:hover,.nav.active{background:#263a60;color:white}.nav .ico{display:inline-block;width:25px}
+.main{margin-left:245px;padding:25px;max-width:1600px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.topbar h1{font-size:23px;margin:0}.top-actions{display:flex;gap:8px;align-items:center}
+.company-select{max-width:220px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi .label{font-size:12px;color:var(--muted)}.kpi .value{font-size:27px;font-weight:800;margin-top:9px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input{max-width:280px}.toolbar button{white-space:nowrap}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:650px;background:white}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+th{background:#f7f9fc;color:#65738a;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:0}
+.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2ff;color:#3458bd;font-size:11px}
+.status.approved,.status.active,.status.paid{background:#e7f8f0;color:#13865d}
+.status.rejected,.status.inactive{background:#fff0f0;color:#c33}
+.status.pending,.status.draft{background:#fff6df;color:#946b12}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.form-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;right:20px;z-index:99;background:#17233c;color:white;padding:13px 18px;border-radius:10px;max-width:90%;display:none;box-shadow:0 8px 25px #0003}
+#loading{padding:25px;color:var(--muted)}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+.menu-toggle{display:none;background:var(--navy)}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0;padding:16px}.menu-toggle{display:inline-block}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:13px}.kpi .value{font-size:22px}.grid2,.form-grid{grid-template-columns:1fr}.topbar h1{font-size:19px}.panel{padding:13px}}
 </style>
 </head>
 <body>
 
-<div id="authScreen" class="auth">
+<div id="authPage">
  <div class="auth-card">
-  <div class="logo">HR<span>VANTA</span></div>
-  <div class="sub">People. Performance. Precision.</div>
-
-  <div id="loginForm">
-   <h2>Welcome back</h2>
-   <p class="muted">Sign in to your HRVANTA workspace.</p>
-   <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="name@company.com"></div>
-   <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Password"></div>
-   <button class="btn primary full" onclick="login()">Sign In</button>
-   <div class="auth-links"><a onclick="showRegister()">Create account</a><a onclick="resetPassword()">Forgot password?</a></div>
+  <div class="brand">HR<span>VANTA</span></div>
+  <div class="tagline">People. Performance. Precision.</div>
+  <div id="loginBox">
+   <h2>Welcome Back</h2><p class="small">Sign in to your HRVANTA workspace.</p>
+   <label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@example.com">
+   <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+   <button style="width:100%;margin-top:18px" onclick="login()">Sign In</button>
+   <p class="small" style="text-align:center;margin-top:18px">New to HRVANTA? <a href="#" onclick="showRegister();return false">Create account</a></p>
   </div>
-
-  <div id="registerForm" class="hidden">
-   <h2>Create Owner Account</h2>
-   <p class="muted">Start your HRVANTA workspace.</p>
-   <div class="field"><label>Full Name</label><input id="regName" placeholder="Your full name"></div>
-   <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="name@company.com"></div>
-   <div class="field"><label>Password</label><input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters"></div>
-   <button class="btn primary full" onclick="register()">Create Account</button>
-   <div class="auth-links"><a onclick="showLogin()">Back to login</a></div>
+  <div id="registerBox" class="hidden">
+   <h2>Create Account</h2><p class="small">Register your Owner account.</p>
+   <label>Full Name</label><input id="regName" placeholder="Your full name">
+   <label>Email</label><input id="regEmail" type="email" placeholder="name@example.com">
+   <label>Password</label><input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters">
+   <button style="width:100%;margin-top:18px" onclick="register()">Create Account</button>
+   <p class="small" style="text-align:center;margin-top:18px"><a href="#" onclick="showLogin();return false">Back to Sign In</a></p>
   </div>
-
-  <div id="companyForm" class="hidden">
-   <h2>Create Company</h2>
-   <p class="muted">Set up your business workspace.</p>
-   <div class="field"><label>Company Name</label><input id="companyName" placeholder="Company name"></div>
-   <div class="field"><label>Country</label>
-    <select id="country">
-     <option value="TH">Thailand</option>
-     <option value="MM">Myanmar</option>
-     <option value="OTHER">Other</option>
-    </select>
-   </div>
-   <div class="field"><label>Currency</label>
-    <select id="currency"><option value="THB">THB</option><option value="MMK">MMK</option><option value="USD">USD</option></select>
-   </div>
-   <div class="field"><label>Language</label>
-    <select id="language"><option value="en">English</option><option value="my">မြန်မာ</option><option value="th">ไทย</option></select>
-   </div>
-   <button class="btn primary full" onclick="createCompany()">Create Workspace</button>
-  </div>
-  <div id="authMessage"></div>
+  <p class="small" style="margin-top:20px;text-align:center">Secure workspace access powered by Supabase.</p>
  </div>
 </div>
 
-<div id="appScreen" class="app hidden">
+<div id="app">
  <aside class="sidebar" id="sidebar">
-  <div class="logo">HR<span>VANTA</span></div>
-  <div class="company-label" id="companyLabel">WORKSPACE</div>
-  <nav class="nav" id="navigation">
-   <button class="active" onclick="openPage('dashboard',this)">▦ Dashboard</button>
-   <button onclick="openPage('employees',this)">♙ Employees</button>
-   <button onclick="openPage('departments',this)">▤ Departments</button>
-   <button onclick="openPage('attendance',this)">◷ Attendance</button>
-   <button onclick="openPage('shifts',this)">◴ Shifts & Schedules</button>
-   <button onclick="openPage('leave_requests',this)">▣ Leave Management</button>
-   <button onclick="openPage('overtime_requests',this)">◴ Overtime</button>
-   <button onclick="openPage('payroll_periods',this)">＄ Payroll Periods</button>
-   <button onclick="openPage('payroll_runs',this)">▤ Payroll Runs</button>
-   <button onclick="openPage('payroll_components',this)">＋ Payroll Components</button>
-   <button onclick="openPage('payroll_payments',this)">⇄ Payments</button>
-   <button onclick="openPage('job_vacancies',this)">♧ Recruitment</button>
-   <button onclick="openPage('employee_documents',this)">▧ Documents</button>
-   <button onclick="openPage('notifications',this)">♢ Notifications</button>
-   <button onclick="openPage('reports',this)">▥ Reports</button>
-   <button onclick="openPage('settings',this)">⚙ Settings</button>
-  </nav>
+  <div class="brand">HR<span>VANTA</span></div>
+  <div class="small" style="color:#aebbd1;padding:5px 10px">Human Resources & Payroll</div>
+  <div class="nav-label">Workspace</div>
+  <button class="nav active" data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span>Dashboard</button>
+  <button class="nav" data-page="company" onclick="go('company')"><span class="ico">▣</span>Company</button>
+  <div class="nav-label">People</div>
+  <button class="nav" data-page="employees" onclick="go('employees')"><span class="ico">♙</span>Employees</button>
+  <button class="nav" data-page="departments" onclick="go('departments')"><span class="ico">▤</span>Departments</button>
+  <button class="nav" data-page="attendance" onclick="go('attendance')"><span class="ico">◷</span>Attendance</button>
+  <button class="nav" data-page="shifts" onclick="go('shifts')"><span class="ico">◴</span>Shifts & Schedules</button>
+  <button class="nav" data-page="leave" onclick="go('leave')"><span class="ico">▧</span>Leave</button>
+  <button class="nav" data-page="overtime" onclick="go('overtime')"><span class="ico">◉</span>Overtime</button>
+  <div class="nav-label">Payroll</div>
+  <button class="nav" data-page="payroll" onclick="go('payroll')"><span class="ico">฿</span>Payroll</button>
+  <button class="nav" data-page="components" onclick="go('components')"><span class="ico">＋</span>Pay Components</button>
+  <button class="nav" data-page="payments" onclick="go('payments')"><span class="ico">⇄</span>Payments</button>
+  <div class="nav-label">Management</div>
+  <button class="nav" data-page="recruitment" onclick="go('recruitment')"><span class="ico">♧</span>Recruitment</button>
+  <button class="nav" data-page="documents" onclick="go('documents')"><span class="ico">▱</span>Documents</button>
+  <button class="nav" data-page="notifications" onclick="go('notifications')"><span class="ico">♢</span>Notifications</button>
+  <button class="nav" data-page="reports" onclick="go('reports')"><span class="ico">▥</span>Reports</button>
+  <button class="nav" data-page="users" onclick="go('users')"><span class="ico">♧</span>Users & Roles</button>
+  <button class="nav" data-page="settings" onclick="go('settings')"><span class="ico">⚙</span>Settings</button>
+  <div style="height:25px"></div>
+  <button class="nav" onclick="logout()">↪ Sign Out</button>
  </aside>
-
  <main class="main">
-  <header class="topbar">
-   <div><button class="btn secondary mobile-menu" onclick="toggleMenu()">☰</button> <strong id="pageHeading">Dashboard</strong></div>
-   <div class="actions"><span class="muted" id="userEmail"></span><button class="btn secondary small" onclick="logout()">Logout</button></div>
-  </header>
-  <section class="content" id="pageContent"></section>
+  <div class="topbar">
+   <div style="display:flex;gap:10px;align-items:center">
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    <div><h1 id="pageTitle">Dashboard</h1><div class="small" id="welcomeText">Your company workspace</div></div>
+   </div>
+   <div class="top-actions">
+    <select id="companySelect" class="company-select" onchange="switchCompany(this.value)" title="Company workspace"></select>
+    <button class="secondary" onclick="refreshPage()">↻</button>
+   </div>
+  </div>
+  <div id="loading">Loading your workspace...</div>
+  <div id="content" class="hidden"></div>
  </main>
 </div>
-
 <div id="toast"></div>
 
 <script>
-const SUPABASE_URL="https://rlhtwarfvhqzeszolarw.supabase.co";
-const SUPABASE_KEY="sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = "https://rlhtwarfvhqzeszolarw.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KrECTDSnrm9R8NdrxG8FhA_1Eco0zYD";
+const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
-let currentUser=null;
-let currentCompany=null;
-let currentRole=null;
-let currentPage="dashboard";
-
-function toast(message){
- const t=document.getElementById("toast");
- t.textContent=message;t.style.display="block";
- setTimeout(()=>t.style.display="none",3500);
-}
-function message(text,type="error"){
- const el=document.getElementById("authMessage");
- el.className=type;el.textContent=text;
-}
-function showLogin(){
- loginForm.classList.remove("hidden");
- registerForm.classList.add("hidden");
- companyForm.classList.add("hidden");
- message("");
-}
-function showRegister(){
- loginForm.classList.add("hidden");
- registerForm.classList.remove("hidden");
- companyForm.classList.add("hidden");
- message("");
-}
-function toggleMenu(){sidebar.classList.toggle("open")}
-function showApp(){
- authScreen.classList.add("hidden");
- appScreen.classList.remove("hidden");
- userEmail.textContent=currentUser.email||"";
- companyLabel.textContent=currentCompany.company_name;
+let currentUser=null, currentCompany=null, currentRole="", companies=[], currentPage="dashboard";
+let cachedEmployees=[], cachedDepartments=[], cachedLeaveTypes=[];
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",4000)}
+function showLogin(){$("loginBox").classList.remove("hidden");$("registerBox").classList.add("hidden")}
+function showRegister(){$("registerBox").classList.remove("hidden");$("loginBox").classList.add("hidden")}
+function busy(on){$("loading").classList.toggle("hidden",!on);$("content").classList.toggle("hidden",on)}
+function money(v){return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+function statusTag(v){let s=String(v||"unknown");return `<span class="status ${esc(s.toLowerCase())}">${esc(s.replaceAll("_"," "))}</span>`}
+function toggleMenu(){$("sidebar").classList.toggle("open")}
+async function login(){
+ const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ if(!email||!password)return toast("Enter email and password.");
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error)return toast(error.message);
+ await startApp();
 }
 async function register(){
- const name=regName.value.trim();
- const email=regEmail.value.trim();
- const password=regPassword.value;
- if(!name||!email||password.length<8)return message("Enter your name, email and password (minimum 8 characters).");
- const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{data:{full_name:name,account_type:"owner"},emailRedirectTo:location.origin+location.pathname}
- });
- if(error)return message(error.message);
- if(data.session){
-  currentUser=data.user;
-  companyForm.classList.remove("hidden");
-  registerForm.classList.add("hidden");
-  loginForm.classList.add("hidden");
-  message("Account created. Set up your company.","success");
- }else{
-  message("Registration successful. Confirm your email, then sign in to continue.","success");
-  showLogin();
- }
+ const name=$("regName").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+ if(!name||!email||password.length<8)return toast("Enter your name, email and a password of at least 8 characters.");
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
+ if(error)return toast(error.message);
+ if(data.session){await startApp()}else{toast("Registration received. Confirm your email, then sign in.");showLogin()}
 }
-async function login(){
- const email=loginEmail.value.trim(),password=loginPassword.value;
- if(!email||!password)return message("Enter email and password.");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return message(error.message);
+async function logout(){await sb.auth.signOut();currentUser=null;currentCompany=null;$("app").style.display="none";$("authPage").style.display="flex";showLogin()}
+async function startApp(){
+ const {data,error}=await sb.auth.getUser();
+ if(error||!data.user){$("authPage").style.display="flex";return}
  currentUser=data.user;
- await loadWorkspace();
+ $("authPage").style.display="none";$("app").style.display="block";
+ $("welcomeText").textContent=currentUser.email||"Your workspace";
+ await loadCompanies();
 }
-async function resetPassword(){
- const email=loginEmail.value.trim();
- if(!email)return message("Enter your email first.");
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- message(error?error.message:"Password reset email sent.",error?"error":"success");
+async function loadCompanies(){
+ busy(true);
+ const {data,error}=await sb.from("company_members").select("company_id,role,is_active,companies(id,company_name,country_code,currency_code,default_language,time_zone)").eq("user_id",currentUser.id).eq("is_active",true);
+ if(error){busy(false);return toast("Company access error: "+error.message)}
+ companies=(data||[]).filter(x=>x.companies).map(x=>({...x.companies,role:x.role}));
+ const sel=$("companySelect");
+ sel.innerHTML=companies.map(c=>`<option value="${esc(c.id)}">${esc(c.company_name)}</option>`).join("");
+ if(!companies.length){currentCompany=null;busy(false);renderCreateCompany();return}
+ const saved=localStorage.getItem("hrvanta_company");
+ currentCompany=companies.find(c=>c.id===saved)||companies[0];
+ sel.value=currentCompany.id;currentRole=String(currentCompany.role||"").toLowerCase();
+ busy(false);await loadPage();
+}
+async function switchCompany(id){
+ const c=companies.find(x=>x.id===id);if(!c)return;
+ currentCompany=c;currentRole=String(c.role||"").toLowerCase();localStorage.setItem("hrvanta_company",id);await loadPage()
+}
+function renderCreateCompany(){
+ $("pageTitle").textContent="Create Your Company";
+ $("content").innerHTML=`<div class="panel" style="max-width:650px"><h2>Welcome to HRVANTA</h2><p class="muted">Create your first company workspace to begin.</p>
+ <label>Company Name</label><input id="newCompanyName" placeholder="Your company name">
+ <div class="form-grid"><div><label>Country Code</label><select id="newCountry"><option value="TH">Thailand (TH)</option><option value="MM">Myanmar (MM)</option><option value="SG">Singapore (SG)</option><option value="MY">Malaysia (MY)</option><option value="US">United States (US)</option></select></div>
+ <div><label>Currency</label><select id="newCurrency"><option value="THB">THB - Thai Baht</option><option value="MMK">MMK - Myanmar Kyat</option><option value="USD">USD - US Dollar</option><option value="SGD">SGD - Singapore Dollar</option><option value="MYR">MYR - Malaysian Ringgit</option></select></div></div>
+ <label>Default Language</label><select id="newLanguage"><option value="en">English</option><option value="my">မြန်မာ</option><option value="th">ไทย</option></select>
+ <div class="form-actions"><button onclick="createCompany()">Create Workspace</button></div></div>`;
+ $("content").classList.remove("hidden")
 }
 async function createCompany(){
- const name=companyName.value.trim();
- if(!name)return message("Enter company name.");
- const countryCode=country.value;
- const currencyCode=currency.value;
- const languageCode=language.value;
- const {data,error}=await db.rpc("create_company",{
-  p_company_name:name,
-  p_country_code:countryCode,
-  p_currency_code:currencyCode,
-  p_language_code:languageCode
- });
- if(error)return message(error.message);
- toast("Company created.");
- await loadWorkspace();
+ const name=$("newCompanyName").value.trim();if(!name)return toast("Enter company name.");
+ const args={p_company_name:name,p_country_code:$("newCountry").value,p_currency_code:$("newCurrency").value,p_language_code:$("newLanguage").value};
+ const {error}=await sb.rpc("create_company",args);
+ if(error)return toast("Company creation failed: "+error.message);
+ toast("Company created.");await loadCompanies();
 }
-async function loadWorkspace(){
- const {data:members,error}=await db.from("company_members")
-  .select("company_id,role,is_active")
-  .eq("user_id",currentUser.id).eq("is_active",true);
- if(error)return message(error.message);
- if(!members||members.length===0){
-  authScreen.classList.remove("hidden");appScreen.classList.add("hidden");
-  companyForm.classList.remove("hidden");loginForm.classList.add("hidden");registerForm.classList.add("hidden");
-  message("No company workspace found. Create your company.","success");
-  return;
- }
- const companyId=members[0].company_id;
- currentRole=members[0].role;
- const {data:company,error:companyError}=await db.from("companies").select("*").eq("id",companyId).single();
- if(companyError)return message(companyError.message);
- currentCompany=company;showApp();openPage("dashboard");
+function go(page){currentPage=page;$("sidebar").classList.remove("open");document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));loadPage()}
+async function loadPage(){
+ if(!currentCompany)return renderCreateCompany();
+ busy(true);
+ $("pageTitle").textContent=({dashboard:"Dashboard",company:"Company",employees:"Employees",departments:"Departments",attendance:"Attendance",shifts:"Shifts & Schedules",leave:"Leave Management",overtime:"Overtime",payroll:"Payroll",components:"Pay Components",payments:"Payroll Payments",recruitment:"Recruitment",documents:"Employee Documents",notifications:"Notifications",reports:"Reports",users:"Users & Roles",settings:"Settings"})[currentPage]||currentPage;
+ try{
+  if(currentPage==="dashboard")await renderDashboard();
+  else if(currentPage==="company")await renderCompany();
+  else if(currentPage==="employees")await renderEmployees();
+  else if(currentPage==="departments")await renderDepartments();
+  else if(currentPage==="attendance")await renderAttendance();
+  else if(currentPage==="leave")await renderLeave();
+  else if(currentPage==="overtime")await renderGeneric("overtime_requests","Overtime Requests");
+  else if(currentPage==="payroll")await renderPayroll();
+  else if(currentPage==="components")await renderGeneric("payroll_components","Pay Components");
+  else if(currentPage==="payments")await renderGeneric("payroll_payments","Payroll Payments");
+  else if(currentPage==="shifts")await renderGeneric("shifts","Shifts");
+  else if(currentPage==="recruitment")await renderGeneric("job_vacancies","Job Vacancies");
+  else if(currentPage==="documents")await renderGeneric("employee_documents","Employee Documents");
+  else if(currentPage==="notifications")await renderGeneric("notifications","Notifications");
+  else if(currentPage==="reports")await renderReports();
+  else if(currentPage==="users")await renderUsers();
+  else if(currentPage==="settings")await renderSettings();
+ }catch(e){$("content").innerHTML=`<div class="panel">Unable to load this page: ${esc(e.message)}</div>`}
+ busy(false);
 }
-async function logout(){
- await db.auth.signOut();
- currentUser=null;currentCompany=null;currentRole=null;
- appScreen.classList.add("hidden");authScreen.classList.remove("hidden");showLogin();
-}
-function openPage(page,button){
- currentPage=page;
- document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- sidebar.classList.remove("open");
- pageHeading.textContent=page.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
- if(page==="dashboard")return renderDashboard();
- if(page==="reports")return renderReports();
- if(page==="settings")return renderSettings();
- renderTableModule(page);
-}
-async function countRows(table){
- const {count,error}=await db.from(table).select("*",{count:"exact",head:true}).eq("company_id",currentCompany.id);
- return error?0:(count||0);
+async function countTable(table){
+ const {count,error}=await sb.from(table).select("*",{count:"exact",head:true}).eq("company_id",currentCompany.id);
+ if(error)throw error;return count||0;
 }
 async function renderDashboard(){
- pageContent.innerHTML='<div class="page-title">Dashboard</div><div class="muted">Your company overview</div><div class="grid" id="kpis"><div class="card">Loading...</div></div><div class="panel"><div class="panel-head"><strong>Workspace Overview</strong><span class="badge">Live database</span></div><p class="muted">Manage your people, attendance, leave and payroll from one workspace.</p></div>';
- const tables=["employees","departments","attendance","leave_requests"];
- const labels=["Employees","Departments","Attendance Records","Leave Requests"];
- const values=await Promise.all(tables.map(countRows));
- kpis.innerHTML=values.map((v,i)=>'<div class="card"><div class="card-title">'+labels[i]+'</div><div class="kpi">'+v+'</div><div class="muted">Current company</div></div>').join("");
+ const results=await Promise.allSettled(["employees","departments","attendance","leave_requests","overtime_requests","payroll_runs"].map(countTable));
+ const names=["Employees","Departments","Attendance Records","Leave Requests","OT Requests","Payroll Runs"];
+ const vals=results.map(r=>r.status==="fulfilled"?r.value:"—");
+ $("content").innerHTML=`<div class="cards">${names.map((n,i)=>`<div class="kpi"><div class="label">${n}</div><div class="value">${vals[i]}</div></div>`).join("")}</div>
+ <div class="grid2"><div class="panel"><h3>Welcome to HRVANTA</h3><p class="muted">Your workspace is connected to Supabase. Dashboard figures are loaded from your company database.</p><p><b>Company:</b> ${esc(currentCompany.company_name)}</p><p><b>Role:</b> ${esc(currentRole)}</p><p><b>Currency:</b> ${esc(currentCompany.currency_code||"")}</p></div>
+ <div class="panel"><h3>Quick Actions</h3><div class="form-actions"><button onclick="go('employees')">Employees</button><button class="secondary" onclick="go('attendance')">Attendance</button><button class="secondary" onclick="go('leave')">Leave Requests</button><button class="secondary" onclick="go('payroll')">Payroll</button></div></div></div>`;
 }
-const moduleConfig={
- employees:{title:"Employees",table:"employees",fields:["employee_code","first_name","last_name","email","phone","job_title","hire_date","employment_status","salary_amount","salary_currency","salary_type"],label:"Employee"},
- departments:{title:"Departments",table:"departments",fields:["department_name","description"],label:"Department"},
- attendance:{title:"Attendance",table:"attendance",fields:["employee_id","work_date","clock_in","clock_out","attendance_status","entry_source","notes"],label:"Attendance"},
- shifts:{title:"Shifts",table:"shifts",fields:["shift_name","start_time","end_time"],label:"Shift"},
- leave_requests:{title:"Leave Requests",table:"leave_requests",fields:["employee_id","leave_type_id","start_date","end_date","requested_days","reason","request_status"],label:"Leave Request"},
- overtime_requests:{title:"Overtime Requests",table:"overtime_requests",fields:["employee_id","overtime_date","start_time","end_time","requested_hours","request_reason","request_status"],label:"Overtime Request"},
- payroll_periods:{title:"Payroll Periods",table:"payroll_periods",fields:["period_name","start_date","end_date","pay_date","status"],label:"Payroll Period"},
- payroll_runs:{title:"Payroll Runs",table:"payroll_runs",fields:["payroll_period_id","status","currency_code"],label:"Payroll Run"},
- payroll_components:{title:"Payroll Components",table:"payroll_components",fields:["component_name","component_type","calculation_method","is_active"],label:"Payroll Component"},
- payroll_payments:{title:"Payroll Payments",table:"payroll_payments",fields:["payroll_run_id","employee_id","amount","currency_code","payment_status","payment_method","payment_reference","notes"],label:"Payment"},
- job_vacancies:{title:"Job Vacancies",table:"job_vacancies",fields:["position_title","employment_type","job_description","vacancy_status"],label:"Job Vacancy"},
- employee_documents:{title:"Employee Documents",table:"employee_documents",fields:["employee_id","document_type","document_name","expiry_date"],label:"Document"},
- notifications:{title:"Notifications",table:"notifications",fields:["title","message","priority","notification_status"],label:"Notification"}
-};
-function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function renderCompany(){
+ const {data,error}=await sb.from("companies").select("*").eq("id",currentCompany.id).single();
+ if(error)throw error;
+ $("content").innerHTML=`<div class="panel"><h3>Company Profile</h3><div class="form-grid">
+ <div><label>Company Name</label><input id="coName" value="${esc(data.company_name)}"></div>
+ <div><label>Country Code</label><input id="coCountry" value="${esc(data.country_code)}"></div>
+ <div><label>Currency</label><input id="coCurrency" value="${esc(data.currency_code)}"></div>
+ <div><label>Default Language</label><input id="coLanguage" value="${esc(data.default_language)}"></div>
+ <div><label>Time Zone</label><input id="coTimezone" value="${esc(data.time_zone)}"></div></div>
+ <p class="small">Only fields listed above are updated. Database permissions still apply.</p><button onclick="saveCompany()">Save Company</button></div>`;
 }
-async function renderTableModule(page){
- const cfg=moduleConfig[page];
- if(!cfg){pageContent.innerHTML="<div class='panel'>This module is being configured.</div>";return}
- pageContent.innerHTML='<div class="page-title">'+cfg.title+'</div><div class="muted">Company records</div><div class="panel"><div class="panel-head"><strong>'+cfg.title+' List</strong><button class="btn primary small" onclick="showCreateForm(\''+page+'\')">＋ Add '+cfg.label+'</button></div><div id="moduleForm"></div><div class="table-wrap" id="moduleTable">Loading...</div></div>';
- const {data,error}=await db.from(cfg.table).select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false}).limit(100);
- if(error){moduleTable.innerHTML='<p class="error">'+escapeHTML(error.message)+'</p>';return}
- if(!data||data.length===0){moduleTable.innerHTML='<p class="muted">No records found.</p>';return}
- const cols=cfg.fields.filter(f=>data.some(row=>f in row));
- moduleTable.innerHTML='<table><thead><tr>'+cols.map(c=>'<th>'+escapeHTML(c.replaceAll("_"," "))+'</th>').join("")+'</tr></thead><tbody>'+data.map(row=>'<tr>'+cols.map(c=>'<td>'+escapeHTML(row[c])+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+async function saveCompany(){
+ const {error}=await sb.from("companies").update({company_name:$("coName").value.trim(),country_code:$("coCountry").value.trim(),currency_code:$("coCurrency").value.trim(),default_language:$("coLanguage").value.trim(),time_zone:$("coTimezone").value.trim()}).eq("id",currentCompany.id);
+ if(error)return toast(error.message);toast("Company updated.");await loadCompanies()
 }
-function showCreateForm(page){
- const cfg=moduleConfig[page];
- moduleForm.innerHTML='<div class="panel"><strong>New '+cfg.label+'</strong><div class="form-grid" id="dynamicFields"></div><div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveRecord(\''+page+'\')">Save</button><button class="btn secondary" onclick="moduleForm.innerHTML=\'\'">Cancel</button></div></div>';
- dynamicFields.innerHTML=cfg.fields.map(f=>'<div class="field"><label>'+escapeHTML(f.replaceAll("_"," "))+'</label><input id="f_'+f+'" placeholder="'+escapeHTML(f)+'"></div>').join("");
+async function renderEmployees(){
+ const {data,error}=await sb.from("employees").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false});
+ if(error)throw error;cachedEmployees=data||[];
+ const rows=cachedEmployees.map(e=>`<tr><td>${esc(e.employee_code)}</td><td>${esc((e.first_name||"")+" "+(e.last_name||""))}</td><td>${esc(e.email)}</td><td>${esc(e.job_title)}</td><td>${esc(e.employment_status)}</td><td>${esc(e.salary_currency||"")} ${money(e.salary_amount)}</td></tr>`).join("");
+ $("content").innerHTML=`<div class="panel"><div class="toolbar"><input id="empSearch" placeholder="Search employees..." oninput="filterTable('empTable',this.value)"><button onclick="employeeForm()">＋ Add Employee</button></div><div class="table-wrap"><table id="empTable"><thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Job Title</th><th>Status</th><th>Salary</th></tr></thead><tbody>${rows||`<tr><td colspan="6" class="empty">No employees found.</td></tr>`}</tbody></table></div></div>`;
 }
-async function saveRecord(page){
- const cfg=moduleConfig[page],record={company_id:currentCompany.id};
- cfg.fields.forEach(f=>{
-  const el=document.getElementById("f_"+f);
-  if(el&&el.value.trim()!=="")record[f]=el.value.trim();
- });
- const {error}=await db.from(cfg.table).insert(record);
- if(error){toast(error.message);return}
- toast("Record saved.");renderTableModule(page);
+async function employeeForm(){
+ const {data:deps}=await sb.from("departments").select("id,department_name").eq("company_id",currentCompany.id);
+ $("content").insertAdjacentHTML("afterbegin",`<div class="panel" id="employeeForm"><h3>Add Employee</h3><div class="form-grid">
+ <div><label>Employee Code *</label><input id="eCode"></div><div><label>First Name *</label><input id="eFirst"></div>
+ <div><label>Last Name *</label><input id="eLast"></div><div><label>Email</label><input id="eEmail" type="email"></div>
+ <div><label>Phone</label><input id="ePhone"></div><div><label>Job Title</label><input id="eJob"></div>
+ <div><label>Department</label><select id="eDept"><option value="">No department</option>${(deps||[]).map(d=>`<option value="${esc(d.id)}">${esc(d.department_name)}</option>`).join("")}</select></div>
+ <div><label>Hire Date</label><input id="eHire" type="date"></div>
+ <div><label>Employment Status</label><select id="eStatus"><option value="active">Active</option><option value="probation">Probation</option><option value="inactive">Inactive</option></select></div>
+ <div><label>Salary Amount</label><input id="eSalary" type="number" min="0" step="0.01"></div>
+ <div><label>Salary Currency</label><input id="eCurrency" value="${esc(currentCompany.currency_code||"THB")}"></div>
+ <div><label>Salary Type</label><select id="eSalaryType"><option value="monthly">Monthly</option><option value="daily">Daily</option><option value="hourly">Hourly</option></select></div></div>
+ <div class="form-actions"><button onclick="saveEmployee()">Save Employee</button><button class="secondary" onclick="$('employeeForm').remove()">Cancel</button></div></div>`);
 }
-function renderReports(){
- pageContent.innerHTML='<div class="page-title">Reports</div><div class="grid"><div class="card"><div class="card-title">Employee Directory</div><p class="muted">Company employee information</p><button class="btn secondary small" onclick="viewReport(\'company_employee_directory\')">View</button></div><div class="card"><div class="card-title">Attendance Report</div><p class="muted">Attendance records</p><button class="btn secondary small" onclick="viewReport(\'company_attendance_report\')">View</button></div><div class="card"><div class="card-title">Payroll Report</div><p class="muted">Payroll summary</p><button class="btn secondary small" onclick="viewReport(\'company_payroll_report\')">View</button></div><div class="card"><div class="card-title">Department Report</div><p class="muted">Department headcount</p><button class="btn secondary small" onclick="viewReport(\'company_department_report\')">View</button></div></div><div class="panel" id="reportOutput"></div>';
+async function saveEmployee(){
+ const obj={company_id:currentCompany.id,employee_code:$("eCode").value.trim(),first_name:$("eFirst").value.trim(),last_name:$("eLast").value.trim(),employment_status:$("eStatus").value};
+ if(!obj.employee_code||!obj.first_name||!obj.last_name)return toast("Employee Code, First Name and Last Name are required.");
+ const optional={email:$("eEmail").value.trim(),phone:$("ePhone").value.trim(),job_title:$("eJob").value.trim(),department_id:$("eDept").value||null,hire_date:$("eHire").value||null,salary_amount:$("eSalary").value?Number($("eSalary").value):null,salary_currency:$("eCurrency").value.trim(),salary_type:$("eSalaryType").value};
+ Object.entries(optional).forEach(([k,v])=>{if(v!==""&&v!==null)obj[k]=v});
+ const {error}=await sb.from("employees").insert(obj);
+ if(error)return toast("Save failed: "+error.message);toast("Employee added.");await renderEmployees()
 }
-async function viewReport(view){
- reportOutput.textContent="Loading...";
- const {data,error}=await db.from(view).select("*").eq("company_id",currentCompany.id).limit(100);
- if(error){reportOutput.textContent=error.message;return}
- reportOutput.innerHTML="<pre>"+escapeHTML(JSON.stringify(data,null,2))+"</pre>";
+async function renderDepartments(){
+ const {data,error}=await sb.from("departments").select("*").eq("company_id",currentCompany.id).order("department_name");
+ if(error)throw error;cachedDepartments=data||[];
+ $("content").innerHTML=`<div class="panel"><div class="toolbar"><button onclick="departmentForm()">＋ Add Department</button></div><div class="table-wrap"><table><thead><tr><th>Department</th><th>Description</th><th>Created</th></tr></thead><tbody>${cachedDepartments.map(d=>`<tr><td>${esc(d.department_name)}</td><td>${esc(d.description)}</td><td>${esc(d.created_at)}</td></tr>`).join("")||`<tr><td colspan="3" class="empty">No departments found.</td></tr>`}</tbody></table></div></div>`;
 }
-function renderSettings(){
- pageContent.innerHTML='<div class="page-title">Settings</div><div class="panel"><h3>Company Information</h3><p><b>Company:</b> '+escapeHTML(currentCompany.company_name)+'</p><p><b>Country:</b> '+escapeHTML(currentCompany.country_code)+'</p><p><b>Currency:</b> '+escapeHTML(currentCompany.currency_code)+'</p><p><b>Your role:</b> '+escapeHTML(currentRole)+'</p></div><div class="panel"><h3>Account</h3><p class="muted">'+escapeHTML(currentUser.email)+'</p><button class="btn danger" onclick="logout()">Sign out</button></div>';
+function departmentForm(){
+ $("content").insertAdjacentHTML("afterbegin",`<div class="panel" id="deptForm"><h3>Add Department</h3><label>Department Name *</label><input id="dName"><label>Description</label><textarea id="dDesc"></textarea><div class="form-actions"><button onclick="saveDepartment()">Save</button><button class="secondary" onclick="$('deptForm').remove()">Cancel</button></div></div>`)
 }
-async function init(){
- const {data}=await db.auth.getSession();
- if(data.session){
-  currentUser=data.session.user;
-  await loadWorkspace();
- }
+async function saveDepartment(){
+ const name=$("dName").value.trim();if(!name)return toast("Enter department name.");
+ const {error}=await sb.from("departments").insert({company_id:currentCompany.id,department_name:name,description:$("dDesc").value.trim()||null});
+ if(error)return toast(error.message);toast("Department added.");await renderDepartments()
 }
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  appScreen.classList.add("hidden");
-  authScreen.classList.remove("hidden");
- }
+async function renderAttendance(){
+ const [att,emps]=await Promise.all([sb.from("company_attendance_report").select("*").eq("company_id",currentCompany.id).order("work_date",{ascending:false}).limit(200),sb.from("employees").select("id,employee_code,first_name,last_name").eq("company_id",currentCompany.id)]);
+ if(att.error)throw att.error;cachedEmployees=emps.data||[];
+ $("content").innerHTML=`<div class="panel"><h3>Employee Self-Service Clock</h3><p class="small">Clock in/out applies to the currently authenticated employee account linked to an employee record.</p><div class="form-actions"><button onclick="clockAction('employee_check_in')">Clock In</button><button class="secondary" onclick="clockAction('employee_check_out')">Clock Out</button></div></div>
+ <div class="panel"><h3>Attendance Records</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Employee</th><th>Clock In</th><th>Clock Out</th><th>Status</th><th>Source</th></tr></thead><tbody>${(att.data||[]).map(a=>`<tr><td>${esc(a.work_date)}</td><td>${esc((a.first_name||"")+" "+(a.last_name||""))}</td><td>${esc(a.clock_in)}</td><td>${esc(a.clock_out)}</td><td>${statusTag(a.attendance_status)}</td><td>${esc(a.entry_source)}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No attendance records.</td></tr>`}</tbody></table></div></div>`;
+}
+async function clockAction(fn){
+ const {error}=await sb.rpc(fn,{p_company_id:currentCompany.id});
+ if(error)return toast(fn+" failed: "+error.message);toast("Attendance action completed.");await renderAttendance()
+}
+async function renderLeave(){
+ const [req,types]=await Promise.all([sb.from("leave_requests").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false}).limit(200),sb.from("leave_types").select("*").eq("company_id",currentCompany.id).eq("is_active",true)]);
+ if(req.error)throw req.error;if(types.error)throw types.error;cachedLeaveTypes=types.data||[];
+ const {data:emps}=await sb.from("employees").select("id,employee_code,first_name,last_name").eq("company_id",currentCompany.id);
+ $("content").innerHTML=`<div class="panel"><h3>Submit Leave Request</h3><div class="form-grid">
+ <div><label>Employee</label><select id="lEmployee">${(emps||[]).map(e=>`<option value="${esc(e.id)}">${esc(e.employee_code+" - "+e.first_name+" "+e.last_name)}</option>`).join("")}</select></div>
+ <div><label>Leave Type</label><select id="lType">${cachedLeaveTypes.map(t=>`<option value="${esc(t.id)}">${esc(t.leave_name)}</option>`).join("")}</select></div>
+ <div><label>Start Date</label><input type="date" id="lStart"></div><div><label>End Date</label><input type="date" id="lEnd"></div>
+ <div><label>Requested Days</label><input type="number" id="lDays" min="0.5" step="0.5"></div></div>
+ <label>Reason</label><textarea id="lReason"></textarea><div class="form-actions"><button onclick="saveLeave()">Submit Request</button></div></div>
+ <div class="panel"><h3>Leave Requests</h3>${simpleTable(req.data||["request_status","start_date","end_date","requested_days","reason"])}</div>`;
+}
+async function saveLeave(){
+ const employee=$("lEmployee").value,type=$("lType").value,start=$("lStart").value,end=$("lEnd").value,days=Number($("lDays").value);
+ if(!employee||!type||!start||!end||!days)return toast("Complete all required leave fields.");
+ if(end<start)return toast("End date cannot be before start date.");
+ const {error}=await sb.from("leave_requests").insert({company_id:currentCompany.id,employee_id:employee,leave_type_id:type,start_date:start,end_date:end,requested_days:days,reason:$("lReason").value.trim()||null});
+ if(error)return toast(error.message);toast("Leave request submitted.");await renderLeave()
+}
+function simpleTable(rows){
+ if(!rows.length)return `<div class="empty">No records found.</div>`;
+ const keys=Object.keys(rows[0]).filter(k=>!["id","company_id","created_by","updated_by"].includes(k)).slice(0,9);
+ return `<div class="table-wrap"><table><thead><tr>${keys.map(k=>`<th>${esc(k.replaceAll("_"," "))}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+async function renderGeneric(table,title){
+ const {data,error}=await sb.from(table).select("*").eq("company_id",currentCompany.id).limit(200);
+ if(error)throw error;
+ $("content").innerHTML=`<div class="panel"><div class="toolbar"><b>${esc(title)}</b><span class="small">Live database records · maximum 200 displayed</span></div>${simpleTable(data||[])}</div>`;
+}
+async function renderPayroll(){
+ const [periods,runs]=await Promise.all([sb.from("payroll_periods").select("*").eq("company_id",currentCompany.id).order("start_date",{ascending:false}),sb.from("payroll_runs").select("*").eq("company_id",currentCompany.id).order("created_at",{ascending:false})]);
+ if(periods.error)throw periods.error;if(runs.error)throw runs.error;
+ $("content").innerHTML=`<div class="panel"><h3>Payroll Periods</h3>${simpleTable(periods.data||[])}</div>
+ <div class="panel"><h3>Payroll Runs</h3><div class="table-wrap"><table><thead><tr><th>Run ID</th><th>Period ID</th><th>Status</th><th>Currency</th><th>Earnings</th><th>Deductions</th><th>Net Pay</th><th>Actions</th></tr></thead><tbody>${(runs.data||[]).map(r=>`<tr><td>${esc(String(r.id).slice(0,8))}</td><td>${esc(String(r.payroll_period_id||"").slice(0,8))}</td><td>${statusTag(r.status)}</td><td>${esc(r.currency_code)}</td><td>${money(r.total_earnings)}</td><td>${money(r.total_deductions)}</td><td>${money(r.total_net_pay)}</td><td><button class="secondary" onclick="payrollAction('submit_payroll_run','${esc(r.id)}')">Submit</button> <button onclick="payrollAction('approve_payroll_run','${esc(r.id)}')">Approve</button></td></tr>`).join("")||`<tr><td colspan="8" class="empty">No payroll runs.</td></tr>`}</tbody></table></div><p class="small">Submit and Approve actions call your existing Supabase RPC functions. The database validates the user's permissions and run status.</p></div>`;
+}
+async function payrollAction(fn,id){
+ if(!confirm("Run "+fn.replaceAll("_"," ")+" for this payroll run?"))return;
+ const {error}=await sb.rpc(fn,{p_run_id:id});
+ if(error)return toast("Payroll action failed: "+error.message);toast("Payroll action completed.");await renderPayroll()
+}
+async function renderReports(){
+ const views=["company_employee_directory","company_attendance_report","company_department_report","company_payroll_report","employee_leave_balance_report","monthly_attendance_summary","monthly_leave_summary","monthly_overtime_summary","employee_payslip_data"];
+ $("content").innerHTML=`<div class="panel"><h3>Company Reports</h3><p class="small">Select a report to load its current database records.</p><div class="toolbar"><select id="reportSelect">${views.map(v=>`<option value="${v}">${v.replaceAll("_"," ")}</option>`).join("")}</select><button onclick="loadReport()">Load Report</button></div><div id="reportResult"></div></div>`;
+}
+async function loadReport(){
+ const view=$("reportSelect").value;const {data,error}=await sb.from(view).select("*").eq("company_id",currentCompany.id).limit(300);
+ if(error)return $("reportResult").innerHTML=`<p class="small">Report error: ${esc(error.message)}</p>`;
+ $("reportResult").innerHTML=simpleTable(data||[])
+}
+async function renderUsers(){
+ const {data,error}=await sb.from("company_members").select("*").eq("company_id",currentCompany.id);
+ if(error)throw error;
+ $("content").innerHTML=`<div class="panel"><h3>Company Members & Roles</h3><p class="small">Role management is protected by your existing RLS and database policies. This page displays current membership only.</p>${simpleTable(data||[])}</div>`;
+}
+async function renderSettings(){
+ $("content").innerHTML=`<div class="panel"><h3>Preferences</h3><label>Display Language</label><select id="appLanguage" onchange="setLanguage(this.value)"><option value="en">English</option><option value="my">မြန်မာ</option><option value="th">ไทย</option></select><p class="small">Language selection is saved on this device. Company default language is managed in Company settings.</p></div>
+ <div class="panel"><h3>Account</h3><p>${esc(currentUser.email)}</p><button class="danger" onclick="logout()">Sign Out</button></div>`;
+ $("appLanguage").value=localStorage.getItem("hrvanta_language")||"en";
+}
+function setLanguage(v){localStorage.setItem("hrvanta_language",v);toast("Language preference saved. Full translations can be added in the next UI pass.")}
+function filterTable(id,q){
+ const term=q.toLowerCase();document.querySelectorAll("#"+id+" tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(term)?"":"none")
+}
+async function refreshPage(){await loadPage();toast("Page refreshed.")}
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){currentUser=null;$("app").style.display="none";$("authPage").style.display="flex"}
 });
-init();
+(async()=>{
+ const {data}=await sb.auth.getSession();
+ if(data.session)await startApp();
+ else{$("authPage").style.display="flex";$("app").style.display="none"}
+})();
 </script>
 </body>
 </html>
