@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRVANTA | Human Resources & Payroll Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.container{width:100%;max-width:440px;background:white;border-radius:18px;padding:30px;box-shadow:0 8px 35px rgba(20,40,80,.10)}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{color:#142b50;font-size:32px;margin:0;letter-spacing:2px}
+.logo p{color:#718096;font-size:13px;margin-top:8px}
+.tabs{display:flex;background:#edf1f7;border-radius:10px;padding:4px;margin-bottom:22px}
+.tabs button{width:50%;border:0;padding:12px;background:transparent;border-radius:8px;font-weight:bold;color:#607086;cursor:pointer}
+.tabs button.active{background:#17365f;color:white}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid #d8dfeb;border-radius:9px;font-size:15px;outline:none;background:white}
+input:focus,select:focus{border-color:#315f9e}
+.primary{width:100%;padding:14px;border:0;border-radius:9px;background:#17365f;color:white;font-size:15px;font-weight:bold;margin-top:22px;cursor:pointer}
+.primary:disabled{opacity:.6}
+.message{font-size:13px;margin-top:15px;line-height:1.5;word-break:break-word}
+.hidden{display:none}
+.small{text-align:center;color:#8792a3;font-size:11px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>HRVANTA</h1>
+    <p>Human Resources & Payroll Management</p>
+    <p>People. Performance. Precision.</p>
+  </div>
+
+  <div class="tabs">
+    <button id="loginTab" class="active" onclick="showForm('login')">Login</button>
+    <button id="registerTab" onclick="showForm('register')">Register</button>
+  </div>
+
+  <form id="loginForm">
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="Enter your email" required>
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter your password" required>
+    <button class="primary" type="submit">Login</button>
+  </form>
+
+  <form id="registerForm" class="hidden">
+    <label>Full Name</label>
+    <input id="fullName" type="text" placeholder="Enter your full name" required>
+    <label>Email Address</label>
+    <input id="registerEmail" type="email" placeholder="Enter your email" required>
+    <label>Password (minimum 8 characters)</label>
+    <input id="registerPassword" type="password" minlength="8" placeholder="Create a password" required>
+    <label>Confirm Password</label>
+    <input id="confirmPassword" type="password" minlength="8" placeholder="Confirm password" required>
+    <button class="primary" type="submit">Create Account</button>
+  </form>
+
+  <div id="message" class="message"></div>
+  <div class="small">HRVANTA © 2026 | Secure HR Management</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://rlhtwarfvhqzeszolarw.supabase.co";
+const SUPABASE_KEY = "YOUR_HRVANTA_PUBLISHABLE_KEY";
+
+function showForm(type){
+  document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
+  document.getElementById("registerForm").classList.toggle("hidden",type!=="register");
+  document.getElementById("loginTab").classList.toggle("active",type==="login");
+  document.getElementById("registerTab").classList.toggle("active",type==="register");
+  document.getElementById("message").textContent="";
+}
+
+function showMessage(text,success=false){
+  const box=document.getElementById("message");
+  box.textContent=text;
+  box.style.color=success?"#16834a":"#c0392b";
+}
+
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  showMessage("Supabase connection will be configured in the next step.",true);
+});
+
+document.getElementById("registerForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const password=document.getElementById("registerPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+  if(password.length<8){
+    showMessage("Password must contain at least 8 characters.");
+    return;
+  }
+  if(password!==confirm){
+    showMessage("Passwords do not match.");
+    return;
+  }
+  showMessage("Account registration will be connected in the next step.",true);
+});
+</script>
+</body>
+</html>
