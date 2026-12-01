@@ -154,8 +154,7 @@ observer.observe(document.body,{childList:true,subtree:true});
 
 function message(el,text,type='notice'){el.textContent=text;el.className='notice '+type;}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function fmt(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v);ret
-urn String(v);}
+function fmt(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v);return String(v);}
 function setAuthMode(register){isRegister=register;$('authTitle').textContent=register?'Create your Owner account':'Welcome back';$('authSub').textContent=register?'Register to create your HR workspace':'Sign in to your HR workspace';$('nameField').classList.toggle('hidden',!register);$('authSubmit').textContent=register?'Create account':'Sign in';$('toggleAuth').textContent=register?'I already have an account':'Create account';$('forgotBtn').classList.toggle('hidden',register);$('authMessage').classList.add('hidden');}
 $('authLanguage').value=currentLang;$('appLanguage').value=currentLang;$('authLanguage').onchange=e=>setLanguage(e.target.value);$('appLanguage').onchange=e=>setLanguage(e.target.value);
 $('toggleAuth').onclick=()=>setAuthMode(!isRegister);
