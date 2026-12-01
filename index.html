@@ -210,7 +210,7 @@ function renderRows(rows){
  $('rowCount').textContent=`${rows.length} record${rows.length===1?'':'s'} (maximum 100 shown)`;
 }
 function filterRows(){const term=$('tableSearch').value.toLowerCase();renderRows(currentRows.filter(r=>Object.entries(r).some(([k,v])=>!['id','company_id','created_by','updated_by','user_id'].includes(k)&&!k.endsWith('_id')&&String(v??'').toLowerCase().includes(term))));}
-async function openAddModal(cfg){
+async function openAddModal(cfg, editRow=null){
  $('modalTitle').textContent='Add '+cfg.title.replace(/s$/,'');
  if(['attendance','leave_requests','overtime_requests'].includes(cfg.table)){
    const {data:emps,error:ee}=await sb.from('employees').select('id,employee_code,first_name,last_name').eq('company_id',activeCompany.id).order('employee_code').limit(1000);
