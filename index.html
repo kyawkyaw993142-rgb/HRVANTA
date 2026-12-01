@@ -17,6 +17,24 @@
 .profile-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.profile-photo{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#e8eef7;border:2px solid #d9e3f1}.feature-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.feature-group h3{margin:0 0 8px}.feature-group ul{margin:8px 0 0;padding-left:19px;color:#475467}.feature-group li{margin:5px 0}.action-row{display:flex;gap:8px;flex-wrap:wrap}.btn-danger{background:#c0392b;color:#fff}.btn-success{background:#138a5b;color:#fff}.btn-warning{background:#f4a340;color:#271700}.btn-outline{background:#fff;border:1px solid var(--line);color:var(--navy)}.status-note{font-size:12px;color:var(--muted)}.feature-chip{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2fa;color:#36577f;font-size:11px;margin:2px}
 @media(max-width:720px){.feature-groups{grid-template-columns:1fr}}
 
+
+/* Clean, responsive application header */
+.topbar{height:auto;min-height:68px;gap:12px;flex-wrap:wrap;padding:10px 22px}
+.top-left{flex:1 1 220px;min-width:0}
+.top-actions{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.company-identity{max-width:min(48vw,420px)}
+.company-title strong,.company-title small{overflow:hidden;text-overflow:ellipsis}
+#companySelect.hidden{display:none!important}
+@media(max-width:720px){
+ .topbar{padding:10px 12px;row-gap:8px}
+ .top-left{flex:1 1 100%;}
+ .top-actions{flex:1 1 100%;justify-content:flex-end}
+ .company-identity{max-width:calc(100vw - 42px)}
+ .company-title strong{max-width:190px}
+ .company-title small{max-width:190px}
+ .company-select{max-width:145px}
+ .role-chip{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -40,8 +58,7 @@
 
 <div id="app" class="app hidden">
 <aside class="sidebar" id="sidebar">
-  <div class="brand">HRVANTA<small>HR & PAYROLL</small></div>
-  <div class="nav-label">WORKSPACE</div>
+  <div class="nav-label" style="margin-top:12px">WORKSPACE</div>
   <nav class="nav" id="nav">
     <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
     <button data-page="employees"><span class="ico">♙</span>Employees</button>
@@ -137,7 +154,8 @@ observer.observe(document.body,{childList:true,subtree:true});
 
 function message(el,text,type='notice'){el.textContent=text;el.className='notice '+type;}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function fmt(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v);return String(v);}
+function fmt(v){if(v===null||v===undefined||v==='')return '—';if(typeof v==='object')return JSON.stringify(v);ret
+urn String(v);}
 function setAuthMode(register){isRegister=register;$('authTitle').textContent=register?'Create your Owner account':'Welcome back';$('authSub').textContent=register?'Register to create your HR workspace':'Sign in to your HR workspace';$('nameField').classList.toggle('hidden',!register);$('authSubmit').textContent=register?'Create account':'Sign in';$('toggleAuth').textContent=register?'I already have an account':'Create account';$('forgotBtn').classList.toggle('hidden',register);$('authMessage').classList.add('hidden');}
 $('authLanguage').value=currentLang;$('appLanguage').value=currentLang;$('authLanguage').onchange=e=>setLanguage(e.target.value);$('appLanguage').onchange=e=>setLanguage(e.target.value);
 $('toggleAuth').onclick=()=>setAuthMode(!isRegister);
@@ -166,6 +184,7 @@ async function loadWorkspace(){
  updateCompanyHeader();
  const canAdminNav=['owner','hr'].includes(activeRole);document.querySelectorAll('#nav button[data-page]').forEach(b=>{if(['salary_profiles','company_policy','ot_policy','users_roles'].includes(b.dataset.page))b.classList.toggle('hidden',!canAdminNav);});
  $('companySelect').innerHTML=companies.map(c=>`<option value="${c.id}" ${c.id===activeCompany.id?'selected':''}>${escapeHtml(c.company_name)}</option>`).join('');
+ $('companySelect').classList.toggle('hidden',companies.length<=1);
  showPage(currentPage);
 }
 function updateCompanyHeader(){
@@ -180,7 +199,7 @@ function updateCompanyHeader(){
 }
 function renderWorkspaceError(msg){$('pageContent').innerHTML=`<div class="card"><h3>Workspace loading issue</h3><div class="notice error">${escapeHtml(msg)}</div><p class="muted">Check your Supabase table access policies. Your login session is active.</p><button class="secondary" onclick="location.reload()">Try again</button></div>`;}
 function showCompanySetup(){
- $('companySelect').innerHTML='<option>No company yet</option>';
+ $('companySelect').innerHTML='<option>No company yet</option>';$('companySelect').classList.add('hidden');
  $('topTitle').textContent='Create company';
  $('pageContent').innerHTML=`<div class="card" style="max-width:620px;margin:30px auto"><h2>Welcome to HRVANTA</h2><p class="muted">Create your company workspace to start managing people, attendance and payroll.</p><div id="companyMsg" class="notice hidden"></div><form id="companyForm">
  <div class="field"><label>Company name</label><input id="coName" required placeholder="Your company name"></div>
