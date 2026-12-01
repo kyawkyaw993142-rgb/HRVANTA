@@ -185,8 +185,8 @@ async function renderDashboard(){
  const names=['employees','departments','leave_requests','payroll_runs'];const vals=await Promise.all(names.map(count));$('stats').innerHTML=names.map((n,i)=>`<div class="card"><div class="stat-label">${labels[n]}</div><div class="stat-value">${vals[i]===null?'—':vals[i]}</div><div class="stat-foot">Company records</div></div>`).join('');
 }
 async function renderTablePage(cfg){
- currentConfig=cfg;$('pageContent').innerHTML=`<div class="page-head"><div><h1>${cfg.title}</h1><p>${cfg.desc||''}</p></div>${cfg.readonly?'':'<button class="primary" id="addBtn">＋ Add new</button>'}</div><div id="tableMsg"></div><div class="toolbar"><input id="tableSearch" placeholder="Search visible records…"><button class="secondary" id="refreshBtn">↻ Refresh</button><span class="muted" id="rowCount"></span></div><div class="table-wrap"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">Loading…</td></tr></tbody></table></div><p class="footer-note">Company data access is controlled by Supabase Row Level Security.</p>`;
- if(!cfg.readonly)$('addBtn').onclick=()=>openAddModal(cfg);
+ currentConfig=cfg;const canEditEmployees=cfg.table==='employees'&&['owner','hr'].includes(String(activeRole||'').toLowerCase());const canAdd= !cfg.readonly&&(cfg.table!=='employees'||canEditEmployees);$('pageContent').innerHTML=`<div class="page-head"><div><h1>${cfg.title}</h1><p>${cfg.desc||''}</p></div>${canAdd?'<button class="primary" id="addBtn">＋ Add new</button>':''}</div><div id="tableMsg"></div><div class="toolbar"><input id="tableSearch" placeholder="Search visible records…"><button class="secondary" id="refreshBtn">↻ Refresh</button><span class="muted" id="rowCount"></span></div><div class="table-wrap"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">Loading…</td></tr></tbody></table></div><p class="footer-note">Company data access is controlled by Supabase Row Level Security.</p>`;
+ if(canAdd)$('addBtn').onclick=()=>openAddModal(cfg);
  $('refreshBtn').onclick=()=>loadTable(cfg);$('tableSearch').oninput=filterRows;
  await loadTable(cfg);
 }
@@ -204,15 +204,17 @@ function renderRows(rows){
  const hiddenKeys=['id','company_id','created_by','updated_by','user_id'];
  const keys=rows.length?Object.keys(rows[0]).filter(k=>!hiddenKeys.includes(k)&&!k.endsWith('_id')).slice(0,9):((currentConfig.fields||[]).map(f=>f[0]).filter(k=>k!=='id'&&!k.endsWith('_id')));
  if(currentConfig.table==='employees' && rows.length){const preferred=['employee_code','first_name','last_name','email','phone','job_title','employment_status','hire_date'];keys.splice(0,keys.length,...preferred.filter(k=>Object.keys(rows[0]).includes(k)));}
+ const canEditEmployees=currentConfig.table==='employees'&&['owner','hr'].includes(String(activeRole||'').toLowerCase());
  const labelsMap={employee_code:'Employee ID',first_name:'First name',last_name:'Last name',employment_status:'Employment status',work_date:'Work date',clock_in:'Check in',clock_out:'Check out',overtime_date:'OT date',requested_hours:'OT hours',base_salary:'Base salary',salary_type:'Salary type',effective_from:'Effective from',effective_to:'Effective to'};
- $('tableHead').innerHTML=`<tr>${keys.map(k=>`<th>${escapeHtml(labelsMap[k]||k.replaceAll('_',' '))}</th>`).join('')||'<th>Records</th>'}</tr>`;
- $('tableBody').innerHTML=rows.length?rows.map(r=>`<tr>${keys.map(k=>{let raw=r[k];let val=fmt(raw);if(k==='employee_code')val=raw||'—';if(k.includes('status'))return `<td><span class="pill ${escapeHtml(String(val).toLowerCase())}">${escapeHtml(val)}</span></td>`;return `<td>${escapeHtml(val.length>60?val.slice(0,57)+'…':val)}</td>`;}).join('')}</tr>`).join(''):`<tr><td class="empty" colspan="${Math.max(keys.length,1)}">No records found yet.</td></tr>`;
+ $('tableHead').innerHTML=`<tr>${keys.map(k=>`<th>${escapeHtml(labelsMap[k]||k.replaceAll('_',' '))}</th>`).join('')||'<th>Records</th>'}${canEditEmployees?'<th>Action</th>':''}</tr>`;
+ $('tableBody').innerHTML=rows.length?rows.map(r=>`<tr>${keys.map(k=>{let raw=r[k];let val=fmt(raw);if(k==='employee_code')val=raw||'—';if(k.includes('status'))return `<td><span class="pill ${escapeHtml(String(val).toLowerCase())}">${escapeHtml(val)}</span></td>`;return `<td>${escapeHtml(val.length>60?val.slice(0,57)+'…':val)}</td>`;}).join('')}${canEditEmployees?`<td><button type="button" class="secondary" data-edit-employee="${escapeHtml(r.id)}">Edit</button></td>`:''}</tr>`).join(''):`<tr><td class="empty" colspan="${Math.max(keys.length+(canEditEmployees?1:0),1)}">No records found yet.</td></tr>`;
+ if(canEditEmployees){$('tableBody').querySelectorAll('button[data-edit-employee]').forEach(b=>b.onclick=()=>{const row=rows.find(x=>x.id===b.dataset.editEmployee);if(row)openAddModal(currentConfig,row);});}
  $('rowCount').textContent=`${rows.length} record${rows.length===1?'':'s'} (maximum 100 shown)`;
 }
 function filterRows(){const term=$('tableSearch').value.toLowerCase();renderRows(currentRows.filter(r=>Object.entries(r).some(([k,v])=>!['id','company_id','created_by','updated_by','user_id'].includes(k)&&!k.endsWith('_id')&&String(v??'').toLowerCase().includes(term))));}
 async function openAddModal(cfg, editRow=null){
- $('modalTitle').textContent=editRow?'Edit Employee':'Add Employee';
-if(cfg.table==='employees'&&!['owner','hr'].includes(String(activeRole||'').toLowerCase()))return;
+ $('modalTitle').textContent=editRow?'Edit Employee':'Add '+cfg.title.replace(/s$/,'');
+ if(cfg.table==='employees'&&!['owner','hr'].includes(String(activeRole||'').toLowerCase()))return;
  if(['attendance','leave_requests','overtime_requests'].includes(cfg.table)){
    const {data:emps,error:ee}=await sb.from('employees').select('id,employee_code,first_name,last_name').eq('company_id',activeCompany.id).order('employee_code').limit(1000);
    if(ee){$('modalBody').innerHTML=`<div class="notice error">${escapeHtml(ee.message)}</div>`;$('modalBack').classList.remove('hidden');return;}
@@ -239,12 +241,8 @@ if(cfg.table==='employees'&&!['owner','hr'].includes(String(activeRole||'').toLo
     <div class="field"><label>Department</label><select id="f_department_id"><option value="">No Department</option>${deptList.map(d=>`<option value="${escapeHtml(d.id)}">${escapeHtml(d.department_name||'Unnamed Department')}</option>`).join('')}</select><div style="display:flex;gap:7px;margin-top:6px"><input id="newDepartmentName" placeholder="Add department name" style="min-width:0;flex:1"><button type="button" class="secondary" id="quickAddDept">＋ Add</button></div><div id="deptNotice" class="muted" style="font-size:12px;margin-top:4px">Choose an existing department or add one here.</div></div>
     <div class="field"><label>Hire date</label><input id="f_hire_date" type="date"></div>
     <div class="field"><label>Employment status</label><select id="f_employment_status"><option value="active">Active</option><option value="probation">Probation</option><option value="resigned">Resigned</option><option value="terminated">Terminated</option></select></div>
-   </div><div class="notice">Salary is intentionally not entered during employee registration. Set salary later in Salary & Compensation.</div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Save employee</button></div></form>`;
-if(editRow){
- const fields=['employee_code','first_name','last_name','email','phone','job_title','hire_date','employment_status'];
- fields.forEach(k=>{const el=$('f_'+k);if(el)el.value=editRow[k]??'';});
- $('f_department_id').value=editRow.department_id||'';
-}
+   </div><div class="notice">Salary is intentionally not entered during employee registration. Set salary later in Salary & Compensation.</div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">${editRow?'Save Changes':'Save employee'}</button></div></form>`;
+   if(editRow){const fields=['employee_code','first_name','last_name','email','phone','job_title','hire_date','employment_status'];fields.forEach(k=>{const el=$('f_'+k);if(el)el.value=editRow[k]??'';});$('f_department_id').value=editRow.department_id||'';}
    $('quickAddDept').onclick=async()=>{
      const name=$('newDepartmentName').value.trim();if(!name){$('deptNotice').textContent='Type a department name first.';return;}
      const {data,error}=await sb.from('departments').insert({company_id:activeCompany.id,department_name:name}).select('id,department_name').single();
@@ -253,7 +251,7 @@ if(editRow){
    };
    $('modalBack').classList.remove('hidden');$('cancelModal').onclick=closeModal;
    $('recordForm').onsubmit=async e=>{e.preventDefault();const payload={company_id:activeCompany.id,employee_code:$('f_employee_code').value.trim(),first_name:$('f_first_name').value.trim(),last_name:$('f_last_name').value.trim(),email:$('f_email').value.trim()||null,phone:$('f_phone').value.trim()||null,job_title:$('f_job_title').value.trim()||null,department_id:$('f_department_id').value||null,hire_date:$('f_hire_date').value||null,employment_status:$('f_employment_status').value};
-     const {error}=await sb.from('employees').insert(payload);if(error){const n=document.createElement('div');n.className='notice error';n.textContent=error.message;$('modalBody').prepend(n);return;}closeModal();await loadTable(cfg);
+     const {error}=editRow?await sb.from('employees').update(payload).eq('id',editRow.id).eq('company_id',activeCompany.id):await sb.from('employees').insert(payload);if(error){const n=document.createElement('div');n.className='notice error';n.textContent=error.message;$('modalBody').prepend(n);return;}closeModal();await loadTable(cfg);
    };return;
  }
  $('modalBody').innerHTML=`<form id="recordForm"><div class="modal-grid">${(cfg.fields||[]).map(f=>{const [name,label,type,required,opts]=f;let control='';if(type==='select')control=`<select id="f_${name}" ${required?'required':''}>${(opts||[]).map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;else if(type==='textarea')control=`<textarea id="f_${name}" rows="3" ${required?'required':''}></textarea>`;else control=`<input id="f_${name}" type="${type}" ${required?'required':''} ${type==='number'?'step="any"':''}>`;return `<div class="field"><label>${escapeHtml(label)}${required?' *':''}</label>${control}</div>`;}).join('')}</div><div class="notice">Records are saved to the selected company. Database rules may require additional fields or permissions.</div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Save record</button></div></form>`;
