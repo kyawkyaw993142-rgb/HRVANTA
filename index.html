@@ -240,6 +240,11 @@ if(cfg.table==='employees'&&!['owner','hr'].includes(String(activeRole||'').toLo
     <div class="field"><label>Hire date</label><input id="f_hire_date" type="date"></div>
     <div class="field"><label>Employment status</label><select id="f_employment_status"><option value="active">Active</option><option value="probation">Probation</option><option value="resigned">Resigned</option><option value="terminated">Terminated</option></select></div>
    </div><div class="notice">Salary is intentionally not entered during employee registration. Set salary later in Salary & Compensation.</div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Save employee</button></div></form>`;
+if(editRow){
+ const fields=['employee_code','first_name','last_name','email','phone','job_title','hire_date','employment_status'];
+ fields.forEach(k=>{const el=$('f_'+k);if(el)el.value=editRow[k]??'';});
+ $('f_department_id').value=editRow.department_id||'';
+}
    $('quickAddDept').onclick=async()=>{
      const name=$('newDepartmentName').value.trim();if(!name){$('deptNotice').textContent='Type a department name first.';return;}
      const {data,error}=await sb.from('departments').insert({company_id:activeCompany.id,department_name:name}).select('id,department_name').single();
