@@ -5,7 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10264a">
 <title>HRVANTA | Human Resources & Payroll Management</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__hrvantaSupabaseLoadFailed=true"></script>
+<script>
+/* Prevent silent native form reloads if the app script or Supabase SDK fails to initialize. */
+window.__hrvantaAuthReady = false;
+window.addEventListener('DOMContentLoaded', function () {
+  var form = document.getElementById('authForm');
+  if (!form) return;
+  form.addEventListener('submit', function (event) {
+    if (!window.__hrvantaAuthReady) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      var box = document.getElementById('authMessage');
+      if (box) {
+        box.textContent = window.__hrvantaSupabaseLoadFailed || !window.supabase
+          ? 'Login service could not load. Check your internet connection, then refresh HRVANTA.'
+          : 'HRVANTA login did not initialize correctly. Refresh the page and try again.';
+        box.classList.remove('hidden');
+        box.classList.add('error');
+      }
+    }
+  }, true);
+});
+</script>
 <style>
 :root{--navy:#10264a;--navy2:#183a68;--blue:#3269bd;--bg:#f3f6fb;--card:#fff;--text:#1d2939;--muted:#667085;--line:#e5eaf1;--green:#138a5b;--red:#c0392b;--shadow:0 8px 24px rgba(16,38,74,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:650}.primary{background:var(--blue);color:#fff}.secondary{background:#edf2fa;color:var(--navy)}.danger{background:#c0392b;color:#fff}.danger:hover,.btn-danger:hover{background:#a93226}.muted{color:var(--muted)}.hidden{display:none!important}
@@ -159,6 +181,7 @@ function setAuthMode(register){isRegister=register;$('authTitle').textContent=re
 $('authLanguage').value=currentLang;$('appLanguage').value=currentLang;$('authLanguage').onchange=e=>setLanguage(e.target.value);$('appLanguage').onchange=e=>setLanguage(e.target.value);
 $('toggleAuth').onclick=()=>setAuthMode(!isRegister);
 $('authForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const btn=$('authSubmit');btn.disabled=true;btn.textContent='Please wait…';try{if(isRegister){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('fullName').value.trim(),account_type:'owner'}}});if(error)throw error;message($('authMessage'),data.session?'Account created. Loading workspace…':'Account created. Check your email to confirm, then sign in.','success');}else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;}}catch(err){message($('authMessage'),err.message,'error');}finally{btn.disabled=false;btn.textContent=isRegister?'Create account':'Sign in';}};
+window.__hrvantaAuthReady = true;
 $('forgotBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message($('authMessage'),'Enter your email address first.','error');return;}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message($('authMessage'),error?error.message:'Password reset email sent.','success');};
 $('signOutBtn').onclick=async()=>{await sb.auth.signOut();};
 $('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
@@ -167,7 +190,7 @@ $('modalBack').onclick=e=>{if(e.target===$('modalBack'))closeModal();};
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;showPage(b.dataset.page);$('sidebar').classList.remove('open');});
 $('companySelect').onchange=()=>{activeCompany=companies.find(c=>c.id===$('companySelect').value)||null;activeRole=String(activeCompany?._role||'').toLowerCase();updateCompanyHeader();showPage(currentPage);};
 
-async function init(){const {data:{session:s}}=await sb.auth.getSession();session=s;user=s?.user||null;renderAuth();sb.auth.onAuthStateChange((_event,sess)=>{session=sess;user=sess?.user||null;renderAuth();if(user)loadWorkspace();});if(user)await loadWorkspace();}
+async function init(){try{const {data:{session:s}}=await sb.auth.getSession();session=s;user=s?.user||null;renderAuth();sb.auth.onAuthStateChange((_event,sess)=>{session=sess;user=sess?.user||null;renderAuth();if(user)loadWorkspace();});if(user)await loadWorkspace();}catch(err){renderAuth();message($('authMessage'),'Could not initialize login: '+(err?.message||'Unknown error')+'. Your entered details have not been cleared.','error');}}
 function renderAuth(){$('authScreen').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);}
 async function loadWorkspace(){
  $('userEmail').textContent=user.email||'';$('avatar').textContent=(user.email||'U').slice(0,1).toUpperCase();
