@@ -484,21 +484,28 @@ function isoAddDays(iso,days){const d=dateAtNoon(iso);d.setDate(d.getDate()+days
 function activeSalaryForDate(profiles,date){return profiles.filter(p=>p.effective_from<=date&&(!p.effective_to||p.effective_to>=date)).sort((a,b)=>String(b.effective_from).localeCompare(String(a.effective_from)))[0]||null;}
 async function renderEarnedSalary(){
  const today=localDateISO(),monthStart=`${today.slice(0,7)}-01`,daysInMonth=new Date(Number(today.slice(0,4)),Number(today.slice(5,7)),0).getDate();
- $('pageContent').innerHTML=`<div class="page-head"><div><h1>Earned Salary — Live</h1><p>Earned from ${monthStart} through ${today}. This is a running estimate, not a finalized payroll run.</p></div><button class="secondary" id="refreshEarned">↻ Refresh</button></div><div id="earnedNotice" class="notice">Loading current-month attendance, salary profiles and approved overtime…</div><div class="grid" id="earnedSummary"></div><div class="card" id="earnedSettingsCard" style="margin-top:14px"><h3>Calculation settings</h3><p class="muted">Used only to convert monthly/daily salary into an hourly base for approved overtime. Defaults are 30 days per month and 8 hours per day; change them to match your company policy.</p><div class="modal-grid"><div class="field"><label>Monthly divisor (days)</label><input id="earnedMonthlyDivisor" type="number" min="1" max="31" step="0.1" value="30"></div><div class="field"><label>Standard hours per day</label><input id="earnedHoursPerDay" type="number" min="1" max="24" step="0.25" value="8"></div></div><button class="secondary" id="saveEarnedSettings">Save calculation settings</button><span id="earnedSettingsMsg" class="status-note"></span></div><div class="card" style="margin-top:14px"><h3>Employee earned salary</h3><div id="earnedTable">Loading…</div></div><div class="card" style="margin-top:14px"><h3>Calculation notes</h3><div id="earnedNotes" class="muted">—</div></div>`;
+ const role=String(activeRole||'').toLowerCase(),isEmployee=role==='employee',canViewAll=['owner','hr','payroll_officer'].includes(role);
+ $('pageContent').innerHTML=`<div class="page-head"><div><h1>Earned Salary — Live</h1><p>Individual employee earnings from ${monthStart} through ${today}. This is a running estimate, not finalized payroll.</p></div><button class="secondary" id="refreshEarned">↻ Refresh</button></div><div id="earnedNotice" class="notice">Loading individual salary records…</div><div class="grid" id="earnedSummary"></div><div class="card" id="earnedSettingsCard" style="margin-top:14px"><h3>Calculation settings</h3><p class="muted">Used only to convert monthly/daily salary into an hourly base for approved overtime. Defaults are 30 days per month and 8 hours per day; change them to match company policy.</p><div class="modal-grid"><div class="field"><label>Monthly divisor (days)</label><input id="earnedMonthlyDivisor" type="number" min="1" max="31" step="0.1" value="30"></div><div class="field"><label>Standard hours per day</label><input id="earnedHoursPerDay" type="number" min="1" max="24" step="0.25" value="8"></div></div><button class="secondary" id="saveEarnedSettings">Save calculation settings</button><span id="earnedSettingsMsg" class="status-note"></span></div><div class="card" style="margin-top:14px"><h3>${isEmployee?'My earned salary':'Employee salary summary'}</h3>${canViewAll?'<div class="field" style="max-width:360px;margin:10px 0 14px"><label>Search Employee ID or name</label><input id="earnedEmployeeSearch" type="search" placeholder="Enter Employee ID or employee name"></div>':''}<div id="earnedTable">Loading…</div></div><div class="card" style="margin-top:14px"><h3>Calculation notes</h3><div id="earnedNotes" class="muted">—</div></div>`;
  $('refreshEarned').onclick=renderEarnedSalary;
- const role=String(activeRole||'').toLowerCase();
  if($('earnedSettingsCard'))$('earnedSettingsCard').style.display=role==='owner'?'':'none';
- if(!['owner','hr','payroll_officer'].includes(role)){$('earnedNotice').className='notice error';$('earnedNotice').textContent='Your role is not permitted to view earned salary.';return;}
- const [empRes,salRes,attRes,otRes,settingsRes]=await Promise.all([
-  sb.from('employees').select('id,employee_code,first_name,last_name,employment_status').eq('company_id',activeCompany.id).limit(1000),
-  sb.from('employee_salary_profiles').select('employee_id,salary_type,base_salary,currency_code,effective_from,effective_to,proration_basis').eq('company_id',activeCompany.id).lte('effective_from',today).or(`effective_to.is.null,effective_to.gte.${monthStart}`).order('effective_from',{ascending:true}).limit(2000),
-  sb.from('attendance').select('employee_id,work_date,clock_in,clock_out,attendance_status').eq('company_id',activeCompany.id).gte('work_date',monthStart).lte('work_date',today).limit(10000),
-  sb.from('overtime_requests').select('employee_id,overtime_date,approved_hours,requested_hours,rate_multiplier,request_status,ot_category').eq('company_id',activeCompany.id).gte('overtime_date',monthStart).lte('overtime_date',today).limit(10000),
+ if(!canViewAll&&!isEmployee){$('earnedNotice').className='notice error';$('earnedNotice').textContent='Your role is not permitted to view earned salary.';return;}
+ const empQuery=sb.from('employees').select('id,user_id,employee_code,first_name,last_name,employment_status').eq('company_id',activeCompany.id).limit(1000);
+ if(isEmployee)empQuery.eq('user_id',user.id);
+ const empRes=await empQuery;
+ if(empRes.error){$('earnedNotice').className='notice error';$('earnedNotice').textContent='Could not load employee record: '+empRes.error.message;return;}
+ const employees=empRes.data||[];
+ if(isEmployee&&employees.length!==1){$('earnedNotice').className='notice error';$('earnedNotice').textContent=employees.length?'More than one employee profile is linked to this login. Please ask HR to correct the account mapping.':'No employee profile is linked to this login yet.';$('earnedTable').textContent='No salary information displayed.';return;}
+ const employeeIds=employees.map(e=>e.id);
+ if(!employeeIds.length){$('earnedNotice').className='notice';$('earnedNotice').textContent='No employee records are visible for this company.';$('earnedTable').textContent='No employee records.';return;}
+ const [salRes,attRes,otRes,settingsRes]=await Promise.all([
+  sb.from('employee_salary_profiles').select('employee_id,salary_type,base_salary,currency_code,effective_from,effective_to,proration_basis').eq('company_id',activeCompany.id).in('employee_id',employeeIds).lte('effective_from',today).or(`effective_to.is.null,effective_to.gte.${monthStart}`).order('effective_from',{ascending:true}).limit(2000),
+  sb.from('attendance').select('employee_id,work_date,clock_in,clock_out,attendance_status').eq('company_id',activeCompany.id).in('employee_id',employeeIds).gte('work_date',monthStart).lte('work_date',today).limit(10000),
+  sb.from('overtime_requests').select('employee_id,overtime_date,approved_hours,requested_hours,rate_multiplier,request_status,ot_category').eq('company_id',activeCompany.id).in('employee_id',employeeIds).gte('overtime_date',monthStart).lte('overtime_date',today).limit(10000),
   sb.from('company_payroll_settings').select('id,tax_enabled,social_security_enabled,tax_rules,social_security_rules,other_statutory_rules,effective_from,effective_to').eq('company_id',activeCompany.id).lte('effective_from',today).order('effective_from',{ascending:false}).limit(10)
  ]);
- const errors=[empRes.error,salRes.error,attRes.error,otRes.error].filter(Boolean);
+ const errors=[salRes.error,attRes.error,otRes.error].filter(Boolean);
  if(errors.length){$('earnedNotice').className='notice error';$('earnedNotice').textContent='Could not load earned salary data: '+errors.map(x=>x.message).join(' | ');$('earnedTable').textContent='No calculation was made.';return;}
- const employees=empRes.data||[],profiles=salRes.data||[],attendance=attRes.data||[],overtime=otRes.data||[];
+ const profiles=salRes.data||[],attendance=attRes.data||[],overtime=otRes.data||[];
  const setting=(settingsRes.data||[]).find(x=>!x.effective_to||x.effective_to>=today)||null;
  const other=setting?.other_statutory_rules||{},calc=other.hrvanta_earned_salary||{};
  const divisor=Number(calc.monthly_divisor)||30,hoursPerDay=Number(calc.hours_per_day)||8;
@@ -516,11 +523,12 @@ async function renderEarnedSalary(){
  const attendanceByEmployee=new Map(),otByEmployee=new Map();
  for(const a of attendance){if(!attendanceByEmployee.has(a.employee_id))attendanceByEmployee.set(a.employee_id,[]);attendanceByEmployee.get(a.employee_id).push(a);}
  for(const o of overtime){if(!otByEmployee.has(o.employee_id))otByEmployee.set(o.employee_id,[]);otByEmployee.get(o.employee_id).push(o);}
- const results=[];let totalGross=0,totalBase=0,totalOT=0,totalPendingHours=0,hasScheduleBasis=false;
+ const results=[];let hasScheduleBasis=false;
  for(const emp of employees){
   const ep=profiles.filter(p=>p.employee_id===emp.id),ea=attendanceByEmployee.get(emp.id)||[],eo=otByEmployee.get(emp.id)||[];
-  let base=0,workedDays=0,workedHours=0,scheduleMissing=false;
+  let base=0,workedHours=0,scheduleMissing=false;
   const attendanceByDate=new Map();for(const a of ea){if(!attendanceByDate.has(a.work_date))attendanceByDate.set(a.work_date,[]);attendanceByDate.get(a.work_date).push(a);}
+  const attendanceDays=new Set(ea.filter(a=>['present','late'].includes(String(a.attendance_status||'').toLowerCase())).map(a=>a.work_date)).size;
   for(let d=monthStart;d<=today;d=isoAddDays(d,1)){
    const p=activeSalaryForDate(ep,d);if(!p)continue;
    const dayRows=attendanceByDate.get(d)||[];
@@ -529,32 +537,30 @@ async function renderEarnedSalary(){
     if((p.proration_basis||'calendar_days')==='calendar_days')base+=Number(p.base_salary)/daysInMonth;
     else {scheduleMissing=true;hasScheduleBasis=true;}
    }else if(p.salary_type==='daily'){
-    if(present){base+=Number(p.base_salary);workedDays++;}
+    if(present)base+=Number(p.base_salary);
    }else if(p.salary_type==='hourly'){
     for(const a of dayRows){if(!['present','late'].includes(String(a.attendance_status||'').toLowerCase())||!a.clock_in)continue;const start=new Date(a.clock_in),end=a.clock_out?new Date(a.clock_out):(d===today?new Date():null);if(end&&end>start){const h=(end-start)/3600000;base+=h*Number(p.base_salary);workedHours+=h;}}
    }
   }
   let otAmount=0,approvedHours=0,pendingHours=0;
-  for(const o of eo){const st=String(o.request_status||'').toLowerCase();if(st==='pending'){pendingHours+=Number(o.requested_hours||0);continue;}if(st!=='approved'||o.approved_hours===null||o.approved_hours===undefined)continue;const p=activeSalaryForDate(ep,o.overtime_date);if(!p)continue;let hourly=0;if(p.salary_type==='hourly')hourly=Number(p.base_salary);else if(p.salary_type==='daily')hourly=Number(p.base_salary)/hoursPerDay;else if(p.salary_type==='monthly')hourly=Number(p.base_salary)/(divisor*hoursPerDay);const h=Number(o.approved_hours||0),mult=Number(o.rate_multiplier||1);approvedHours+=h;otAmount+=h*hourly*mult;
-  }
-  totalPendingHours+=pendingHours;
-  const gross=base+otAmount;totalBase+=base;totalOT+=otAmount;totalGross+=gross;
-  const currencies=[...new Set(ep.map(p=>p.currency_code).filter(Boolean))];
-  results.push({emp,base,otAmount,gross,approvedHours,pendingHours,workedDays,workedHours,scheduleMissing,currency:currencies[0]||activeCompany.currency_code||'THB',hasProfile:ep.length>0});
+  for(const o of eo){const st=String(o.request_status||'').toLowerCase();if(st==='pending'){pendingHours+=Number(o.requested_hours||0);continue;}if(st!=='approved'||o.approved_hours===null||o.approved_hours===undefined)continue;const p=activeSalaryForDate(ep,o.overtime_date);if(!p)continue;let hourly=0;if(p.salary_type==='hourly')hourly=Number(p.base_salary);else if(p.salary_type==='daily')hourly=Number(p.base_salary)/hoursPerDay;else if(p.salary_type==='monthly')hourly=Number(p.base_salary)/(divisor*hoursPerDay);const h=Number(o.approved_hours||0),mult=Number(o.rate_multiplier||1);approvedHours+=h;otAmount+=h*hourly*mult;}
+  const currentProfile=activeSalaryForDate(ep,today)||activeSalaryForDate(ep,monthStart);
+  results.push({emp,base,otAmount,approvedHours,pendingHours,attendanceDays,workedHours,scheduleMissing,currency:currentProfile?.currency_code||activeCompany.currency_code||'THB',currentProfile,hasProfile:ep.length>0});
  }
  const statutoryEnabled=!!(setting?.tax_enabled||setting?.social_security_enabled);
- $('earnedSummary').innerHTML=[['Base earned',totalBase],['Approved OT value',totalOT],['Gross earned (known items)',totalGross],['Net pay estimate','NOT CALCULATED'],['Pending OT hours',totalPendingHours]].map(([label,val])=>`<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${label==='Pending OT hours'?Number(val).toFixed(2):label==='Net pay estimate'?'—':money(val,activeCompany.currency_code||'THB')}</div><div class="stat-foot">${label==='Net pay estimate'?'Allowances, deductions and statutory rules not yet included':`${monthStart} – ${today}`}</div></div>`).join('');
- $('earnedTable').innerHTML=results.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>Employee</th><th>Salary type</th><th>Base earned</th><th>Approved OT</th><th>Gross earned</th><th>Pending OT</th><th>Net status</th></tr></thead><tbody>${results.map(r=>{const name=[r.emp.first_name,r.emp.last_name].filter(Boolean).join(' ');const p=activeSalaryForDate(profiles.filter(x=>x.employee_id===r.emp.id),today);const netLabel=statutoryEnabled?'Statutory pending':r.scheduleMissing?'Schedule basis pending':'Known items only';return `<tr><td>${escapeHtml(r.emp.employee_code||'—')}<br>${escapeHtml(name)}</td><td>${escapeHtml(p?.salary_type||'—')}</td><td>${money(r.base,r.currency)}</td><td>${money(r.otAmount,r.currency)}<br><small>${r.approvedHours.toFixed(2)} approved hrs</small></td><td><b>${money(r.gross,r.currency)}</b></td><td>${r.pendingHours.toFixed(2)} hrs</td><td>${escapeHtml(netLabel)}</td></tr>`;}).join('')}</tbody></table></div>`:'<p class="muted">No employee records are visible for this company.</p>';
+ $('earnedSummary').innerHTML=[['Employees shown',results.length],['Attendance days',results.reduce((n,r)=>n+r.attendanceDays,0)],['Approved OT hours',results.reduce((n,r)=>n+r.approvedHours,0).toFixed(2)],['Pending OT hours',results.reduce((n,r)=>n+r.pendingHours,0).toFixed(2)]].map(([label,val])=>`<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${val}</div><div class="stat-foot">${monthStart} – ${today}</div></div>`).join('');
+ const renderRows=list=>list.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>Employee ID</th><th>Name</th><th>Attendance days</th><th>Contracted salary</th><th>Base earned</th><th>OT hours</th><th>OT pay</th><th>Allowances</th><th>Bonus</th><th>Deductions</th><th>Tax</th><th>Social Security</th><th>Net salary</th></tr></thead><tbody>${list.map(r=>{const name=[r.emp.first_name,r.emp.last_name].filter(Boolean).join(' ');const p=r.currentProfile;const taxLabel=setting?(setting.tax_enabled?'Pending rules':'Disabled'):'Not configured';const ssoLabel=setting?(setting.social_security_enabled?'Pending rules':'Disabled'):'Not configured';return `<tr><td>${escapeHtml(r.emp.employee_code||'—')}</td><td>${escapeHtml(name||'—')}</td><td>${r.attendanceDays}</td><td>${p?money(p.base_salary,r.currency):'No salary profile'}</td><td>${money(r.base,r.currency)}${r.scheduleMissing?'<br><small>Schedule basis pending</small>':''}</td><td>${r.approvedHours.toFixed(2)} approved${r.pendingHours?`<br><small>${r.pendingHours.toFixed(2)} pending</small>`:''}</td><td>${money(r.otAmount,r.currency)}</td><td>Not configured</td><td>Not calculated</td><td>Not configured</td><td>${taxLabel}</td><td>${ssoLabel}</td><td><b>Not calculated</b></td></tr>`;}).join('')}</tbody></table></div>`:'<p class="muted">No employee records found.</p>';
+ $('earnedTable').innerHTML=renderRows(results);
+ const search=$('earnedEmployeeSearch');if(search)search.oninput=()=>{const q=search.value.trim().toLowerCase();$('earnedTable').innerHTML=renderRows(results.filter(r=>[r.emp.employee_code,r.emp.first_name,r.emp.last_name].filter(Boolean).join(' ').toLowerCase().includes(q)));};
  const notes=[];
- notes.push('This live estimate does not create or modify payroll_runs or payroll_line_items. Final Payroll remains separate.');
- notes.push('Base earnings: monthly calendar-day profiles are prorated by days in the current month; daily profiles count present/late attendance days; hourly profiles use recorded clock-in/out duration.');
- notes.push(`Approved OT uses approved_hours × salary-derived hourly rate × stored rate_multiplier. Monthly conversion: base ÷ ${divisor} ÷ ${hoursPerDay}; daily conversion: base ÷ ${hoursPerDay}. Change these settings to match company policy.`);
- notes.push('Pending OT is shown separately and excluded. Rejected OT is excluded.');
- notes.push('Allowances, perfect-attendance bonuses and individual deductions are not included because the current schema has no employee-level allowance/deduction assignment table, and bonus calculation records require a payroll_run_id.');
- notes.push(statutoryEnabled?'Tax / Social Security is enabled, but the live page does not estimate it from the JSON rules. Net pay is therefore not calculated; use finalized statutory payroll calculation.':'Tax and Social Security are disabled in the latest effective settings. Gross shown is still not a complete net amount because other allowances/deductions may apply.');
- if(hasScheduleBasis)notes.push('Some monthly salary profiles use scheduled_working_days. Their base earnings are not calculated here because a complete employee schedule/working-day denominator was not verified; those rows need schedule-based calculation before they can be considered complete.');
+ notes.push('Each row is one employee. Company-wide salary totals are intentionally not displayed. Employee login is filtered to the employee linked by employees.user_id; database RLS must also enforce this restriction.');
+ notes.push('Base earnings: monthly calendar-day profiles are prorated by days in the current month; daily profiles count present/late attendance days; hourly profiles use recorded clock-in/out duration. Contracted salary is shown separately from earned base.');
+ notes.push(`Approved OT uses approved_hours × salary-derived hourly rate × stored rate_multiplier. Monthly conversion: base ÷ ${divisor} ÷ ${hoursPerDay}; daily conversion: base ÷ ${hoursPerDay}. Pending OT is separate; rejected OT is excluded.`);
+ notes.push('Allowances and deductions cannot be calculated because employee-level assignment tables were previously audited as missing. Bonus calculation records require a payroll_run_id, so no live bonus is invented.');
+ notes.push(!setting?'No effective company payroll settings row was available to verify tax / social security. Net salary remains not calculated.':statutoryEnabled?'Tax / Social Security is enabled, but the live page does not estimate it from JSON rules. Net salary remains not calculated until the statutory calculation logic is verified.':'Tax and Social Security are disabled in the latest effective settings. Net salary remains not calculated because employee deductions and other components are not fully assigned.');
+ if(hasScheduleBasis)notes.push('Some monthly profiles use scheduled_working_days. Their earned base is not calculated until the employee schedule denominator is available.');
  $('earnedNotes').innerHTML=notes.map(x=>`<p>• ${escapeHtml(x)}</p>`).join('');
- $('earnedNotice').className='notice';$('earnedNotice').textContent=`Live estimate loaded for ${results.length} visible employees. Gross earned is base + approved OT only; it is not finalized net pay.`;
+ $('earnedNotice').className='notice';$('earnedNotice').textContent=isEmployee?'Showing only the employee profile linked to your login. Net salary is not calculated until all payroll components and statutory rules are configured.':`Loaded individual salary rows for ${results.length} employees. No company-wide salary total is shown.`;
 }
 
 async function renderSalaryProfiles(){
