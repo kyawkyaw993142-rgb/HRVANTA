@@ -228,88 +228,87 @@ async function renderDashboard(){
 }
 
 function localDateISO(){
- const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
- return `${y}-${m}-${day}`;
-}
-function attendanceDateTime(date,time){
- if(!time)return null;
- // Interpret the entered wall-clock time in the company's timezone, not the phone/browser timezone.
  const tz=activeCompany?.time_zone||'Asia/Bangkok';
- const [yy,mm,dd]=date.split('-').map(Number),[hh,mi]=time.split(':').map(Number);
- const utcGuess=Date.UTC(yy,mm-1,dd,hh,mi,0);
- const probe=new Date(utcGuess);
- const parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(probe);
- const label=parts.find(x=>x.type==='timeZoneName')?.value||'GMT+7';
- const match=label.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
- const offset=match?(match[1]==='-'?-1:1)*(Number(match[2])*60+Number(match[3]||0)):0;
- return new Date(utcGuess-offset*60000).toISOString();
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const v={};parts.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;
+}
+function attendanceDateTime(date,time,dayOffset=0){
+ if(!time)return null;
+ const tz=activeCompany?.time_zone||'Asia/Bangkok';
+ let [yy,mm,dd]=date.split('-').map(Number);const day=new Date(Date.UTC(yy,mm-1,dd+dayOffset));yy=day.getUTCFullYear();mm=day.getUTCMonth()+1;dd=day.getUTCDate();
+ const [hh,mi]=time.split(':').map(Number),utcGuess=Date.UTC(yy,mm-1,dd,hh,mi,0);
+ const offsetAt=ms=>{const parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date(ms));const label=parts.find(x=>x.type==='timeZoneName')?.value||'GMT+0';const m=label.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);return m?(m[1]==='-'?-1:1)*(Number(m[2])*60+Number(m[3]||0)):0;};
+ let utc=utcGuess-offsetAt(utcGuess)*60000;utc=utcGuess-offsetAt(utc)*60000;return new Date(utc).toISOString();
 }
 function attendanceTimeValue(value){
- if(!value)return '';
- const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
+ if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:activeCompany?.time_zone||'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
  return `${parts.find(x=>x.type==='hour')?.value||'00'}:${parts.find(x=>x.type==='minute')?.value||'00'}`;
 }
+function timeMinutes(v){if(!v)return null;const [h,m]=v.split(':').map(Number);return h*60+m;}
+function attendanceShiftType(inTime,cfg){
+ const n=timeMinutes(inTime);if(n===null)return '—';
+ const d=timeMinutes(cfg.day_shift_start||'08:00'),night=timeMinutes(cfg.night_shift_start||'19:00');
+ const dist=(a,b)=>Math.min((a-b+1440)%1440,(b-a+1440)%1440);
+ return dist(n,night)<dist(n,d)?'Night Shift':'Day Shift';
+}
+function attendanceDuration(start,end){if(!start||!end)return 0;let a=timeMinutes(start),b=timeMinutes(end);if(a===null||b===null)return 0;if(b<a)b+=1440;return Math.max(0,(b-a)/60);}
+function attendanceRowCalc(row,cfg){
+ const get=cls=>row.querySelector(cls)?.value||'';const shift=attendanceShiftType(get('.attendance-in'),cfg);
+ const out=get('.attendance-out'),inTime=get('.attendance-in');let ot=0,otStart='',otEnd='';
+ if(shift==='Day Shift'){
+  otStart=get('.attendance-ot-in');otEnd=get('.attendance-ot-out');ot=attendanceDuration(otStart,otEnd);
+ }else if(shift==='Night Shift'&&out){
+  const end=timeMinutes(cfg.night_shift_end||'04:00'),actual=timeMinutes(out);
+  if(end!==null&&actual!==null){let diff=actual-end;if(diff<0)diff+=1440;if(diff>0&&diff<=720){ot=diff/60;otStart=cfg.night_shift_end||'04:00';otEnd=out;}}
+ }
+ const box=row.querySelector('.attendance-shift-ot');if(box)box.textContent=`${shift} · OT ${ot.toFixed(2)} h`;
+ return {shift,ot,otStart,otEnd};
+}
 async function renderAttendancePage(){
  currentConfig=configs.attendance;
- $('pageContent').innerHTML=`<div class="page-head"><div><h1>Daily Attendance</h1><p>Enter attendance for all active employees in one table. Notes are optional.</p></div></div>
- <div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0;gap:10px;flex-wrap:wrap"><div class="field" style="margin:0;min-width:170px"><label for="attendanceDate">Work date</label><input id="attendanceDate" type="date" value="${localDateISO()}"></div><button class="secondary" id="attendanceRefresh" type="button">↻ Load date</button><span class="muted" id="attendanceCount"></span></div></div>
- <div id="attendanceMessage"></div><div class="table-wrap"><table class="data-table" style="min-width:850px"><thead><tr><th>Employee</th><th>Status</th><th>Check-in</th><th>Check-out</th><th>Notes (optional)</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="5" class="empty">Loading employees…</td></tr></tbody></table></div>
+ $('pageContent').innerHTML=`<div class="page-head"><div><h1>Daily Attendance</h1><p>Bulk attendance entry with company shift rules, break times and automatic OT duration.</p></div></div>
+ <div class="card" style="margin-bottom:14px"><div class="toolbar" style="margin:0;gap:10px;flex-wrap:wrap"><div class="field" style="margin:0;min-width:170px"><label for="attendanceDate">Work date</label><input id="attendanceDate" type="date" value="${localDateISO()}"></div><button class="secondary" id="attendanceRefresh" type="button">↻ Load date</button><span class="muted" id="attendanceCount"></span></div><p class="status-note">Day Shift: In → Break Out → Break In → Out → OT In → OT Out. Night Shift: In → Out; OT is calculated after the configured Night Shift end.</p></div>
+ <div id="attendanceMessage"></div><div class="table-wrap"><table class="data-table" style="min-width:1250px"><thead><tr><th>Employee</th><th>Status</th><th>Shift / OT hours</th><th>Check-in</th><th>Break Out</th><th>Break In</th><th>Check-out</th><th>OT In (Day)</th><th>OT Out (Day)</th><th>Notes</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="10" class="empty">Loading employees…</td></tr></tbody></table></div>
  <div class="modal-actions" style="justify-content:flex-end;margin-top:14px"><button class="primary" id="attendanceSave" type="button">Save all attendance</button></div>
- <p class="footer-note">Records are saved separately for each employee. If one employee fails, the others can still be saved and the failed rows will be listed. When a Present/Late employee has complete check-in/out on a weekly rest day or registered holiday, pending OT2 (2×) and OT3 (3×) entries are generated automatically according to the company threshold in Overtime Policy.</p>`;
- $('attendanceRefresh').onclick=loadAttendanceSheet;
- $('attendanceDate').onchange=loadAttendanceSheet;
- $('attendanceSave').onclick=saveAttendanceSheet;
- await loadAttendanceSheet();
+ <p class="footer-note">OT duration is calculated from attendance times. Night Shift does not require a lunch break. OT remains subject to the existing approval workflow before it is paid; this screen does not auto-approve overtime.</p>`;
+ $('attendanceRefresh').onclick=loadAttendanceSheet;$('attendanceDate').onchange=loadAttendanceSheet;$('attendanceSave').onclick=saveAttendanceSheet;await loadAttendanceSheet();
 }
 async function loadAttendanceSheet(){
- const date=$('attendanceDate')?.value;
- if(!date)return;
- $('attendanceRows').innerHTML='<tr><td colspan="5" class="empty">Loading…</td></tr>';
- $('attendanceMessage').innerHTML='';
- $('attendanceSave').disabled=true;
- const {data:employees,error:employeeError}=await sb.from('employees').select('id,employee_code,first_name,last_name,employment_status').eq('company_id',activeCompany.id).in('employment_status',['active','probation']).order('employee_code').limit(1000);
- if(employeeError){$('attendanceRows').innerHTML=`<tr><td colspan="5" class="empty">Could not load employees: ${escapeHtml(employeeError.message)}</td></tr>`;$('attendanceSave').disabled=false;return;}
- const {data:records,error:attendanceError}=await sb.from('attendance').select('id,employee_id,work_date,clock_in,clock_out,attendance_status,notes,entry_source').eq('company_id',activeCompany.id).eq('work_date',date).limit(2000);
- if(attendanceError){$('attendanceRows').innerHTML=`<tr><td colspan="5" class="empty">Could not load attendance: ${escapeHtml(attendanceError.message)}</td></tr>`;$('attendanceSave').disabled=false;return;}
- const byEmployee={};(records||[]).forEach(r=>{if(r.employee_id)byEmployee[r.employee_id]=r;});
- const statuses=['present','absent','late','holiday','off_day'];
- let offDays=[0],holidayMap={};
- const {data:workSettings}=await sb.from('company_workweek_settings').select('weekly_off_days').eq('company_id',activeCompany.id).maybeSingle();
- if(workSettings?.weekly_off_days)offDays=workSettings.weekly_off_days.map(Number);
- const {data:holidayRows}=await sb.from('company_holidays').select('holiday_date,holiday_name,holiday_type').eq('company_id',activeCompany.id).eq('holiday_date',date);
- (holidayRows||[]).forEach(h=>holidayMap[h.holiday_date]=h);
+ const date=$('attendanceDate')?.value;if(!date)return;$('attendanceRows').innerHTML='<tr><td colspan="10" class="empty">Loading…</td></tr>';$('attendanceMessage').innerHTML='';$('attendanceSave').disabled=true;
+ const [{data:employees,error:employeeError},{data:records,error:attendanceError},{data:shiftCfg}] = await Promise.all([
+  sb.from('employees').select('id,employee_code,first_name,last_name,employment_status').eq('company_id',activeCompany.id).in('employment_status',['active','probation']).order('employee_code').limit(1000),
+  sb.from('attendance').select('id,employee_id,work_date,clock_in,clock_out,break_start,break_end,ot_start,ot_end,attendance_status,notes,entry_source').eq('company_id',activeCompany.id).eq('work_date',date).limit(2000),
+  sb.from('company_shift_payroll_rules').select('day_shift_start,day_shift_end,night_shift_start,night_shift_end').eq('company_id',activeCompany.id).maybeSingle()
+ ]);
+ window.__hrvantaAttendanceShiftCfg={day_shift_start:shiftCfg?.day_shift_start||'08:00',day_shift_end:shiftCfg?.day_shift_end||'17:00',night_shift_start:shiftCfg?.night_shift_start||'19:00',night_shift_end:shiftCfg?.night_shift_end||'04:00'};
+ if(employeeError){$('attendanceRows').innerHTML=`<tr><td colspan="10" class="empty">Could not load employees: ${escapeHtml(employeeError.message)}</td></tr>`;$('attendanceSave').disabled=false;return;}
+ if(attendanceError){$('attendanceRows').innerHTML=`<tr><td colspan="10" class="empty">Could not load attendance: ${escapeHtml(attendanceError.message)}</td></tr>`;$('attendanceSave').disabled=false;return;}
+ const byEmployee={};(records||[]).forEach(r=>{if(r.employee_id)byEmployee[r.employee_id]=r;});const statuses=['present','absent','late','holiday','off_day'];let offDays=[0],holidayMap={};
+ const {data:workSettings}=await sb.from('company_workweek_settings').select('weekly_off_days').eq('company_id',activeCompany.id).maybeSingle();if(workSettings?.weekly_off_days)offDays=workSettings.weekly_off_days.map(Number);
+ const {data:holidayRows}=await sb.from('company_holidays').select('holiday_date,holiday_name,holiday_type').eq('company_id',activeCompany.id).eq('holiday_date',date);(holidayRows||[]).forEach(h=>holidayMap[h.holiday_date]=h);
  $('attendanceRows').innerHTML=(employees||[]).length?(employees||[]).map(emp=>{
-  const rec=byEmployee[emp.id]||{},name=[emp.first_name,emp.last_name].filter(Boolean).join(' ')||'Unnamed employee',code=emp.employee_code||'—';
-  const timeVal=attendanceTimeValue;
-  const isHoliday=!!holidayMap[date],isOffDay=offDays.includes(new Date(date+'T00:00:00').getDay());
-  const suggestedStatus=isHoliday?'holiday':(isOffDay?'off_day':'present');
-  const status=statuses.includes(rec.attendance_status)?rec.attendance_status:suggestedStatus;
-  return `<tr data-employee-id="${escapeHtml(emp.id)}" data-record-id="${escapeHtml(rec.id||'')}"><td><b>${escapeHtml(code)}</b><br>${escapeHtml(name)}${emp.employment_status==='probation'?'<br><small class="muted">Probation</small>':''}${isHoliday?`<br><small class="muted">${escapeHtml(holidayMap[date].holiday_name)}</small>`:(isOffDay?'<br><small class="muted">Weekly off day</small>':'')}</td><td><select class="attendance-status" aria-label="Status for ${escapeHtml(name)}">${statuses.map(st=>`<option value="${st}" ${status===st?'selected':''}>${st.replaceAll('_',' ')}</option>`).join('')}</select></td><td><input class="attendance-in" type="time" aria-label="Check-in for ${escapeHtml(name)}" value="${timeVal(rec.clock_in)}"></td><td><input class="attendance-out" type="time" aria-label="Check-out for ${escapeHtml(name)}" value="${timeVal(rec.clock_out)}"></td><td><textarea class="attendance-notes" rows="1" placeholder="Optional note">${escapeHtml(rec.notes||'')}</textarea></td></tr>`;
- }).join(''):'<tr><td colspan="5" class="empty">No active or probation employees found for this company.</td></tr>';
- $('attendanceCount').textContent=`${(employees||[]).length} employees · ${(records||[]).length} existing records`;
- $('attendanceSave').disabled=!(employees||[]).length;
+  const rec=byEmployee[emp.id]||{},name=[emp.first_name,emp.last_name].filter(Boolean).join(' ')||'Unnamed employee',code=emp.employee_code||'—';const isHoliday=!!holidayMap[date],isOffDay=offDays.includes(new Date(date+'T00:00:00').getDay()),suggestedStatus=isHoliday?'holiday':(isOffDay?'off_day':'present'),status=statuses.includes(rec.attendance_status)?rec.attendance_status:suggestedStatus;
+  return `<tr data-employee-id="${escapeHtml(emp.id)}" data-record-id="${escapeHtml(rec.id||'')}"><td><b>${escapeHtml(code)}</b><br>${escapeHtml(name)}${emp.employment_status==='probation'?'<br><small class="muted">Probation</small>':''}${isHoliday?`<br><small class="muted">${escapeHtml(holidayMap[date].holiday_name)}</small>`:(isOffDay?'<br><small class="muted">Weekly off day</small>':'')}</td><td><select class="attendance-status" aria-label="Status for ${escapeHtml(name)}">${statuses.map(st=>`<option value="${st}" ${status===st?'selected':''}>${st.replaceAll('_',' ')}</option>`).join('')}</select></td><td class="attendance-shift-ot">—</td><td><input class="attendance-in" type="time" value="${attendanceTimeValue(rec.clock_in)}"></td><td><input class="attendance-break-out" type="time" value="${attendanceTimeValue(rec.break_start)}"></td><td><input class="attendance-break-in" type="time" value="${attendanceTimeValue(rec.break_end)}"></td><td><input class="attendance-out" type="time" value="${attendanceTimeValue(rec.clock_out)}"></td><td><input class="attendance-ot-in" type="time" value="${attendanceTimeValue(rec.ot_start)}"></td><td><input class="attendance-ot-out" type="time" value="${attendanceTimeValue(rec.ot_end)}"></td><td><textarea class="attendance-notes" rows="1" placeholder="Optional note">${escapeHtml(rec.notes||'')}</textarea></td></tr>`;
+ }).join(''):'<tr><td colspan="10" class="empty">No active or probation employees found for this company.</td></tr>';
+ $('attendanceRows').querySelectorAll('tr[data-employee-id]').forEach(row=>{['.attendance-in','.attendance-out','.attendance-ot-in','.attendance-ot-out'].forEach(sel=>row.querySelector(sel).addEventListener('input',()=>attendanceRowCalc(row,window.__hrvantaAttendanceShiftCfg)));attendanceRowCalc(row,window.__hrvantaAttendanceShiftCfg);});
+ $('attendanceCount').textContent=`${(employees||[]).length} employees · ${(records||[]).length} existing records`;$('attendanceSave').disabled=!(employees||[]).length;
 }
 async function saveAttendanceSheet(){
- const date=$('attendanceDate')?.value;
- if(!date){$('attendanceMessage').innerHTML='<div class="notice error">Choose a work date first.</div>';return;}
- const rows=[...$('attendanceRows').querySelectorAll('tr[data-employee-id]')];
- if(!rows.length){$('attendanceMessage').innerHTML='<div class="notice error">There are no employee rows to save.</div>';return;}
- const btn=$('attendanceSave');btn.disabled=true;btn.textContent='Saving…';
- const failures=[],saved=[];
+ const date=$('attendanceDate')?.value;if(!date){$('attendanceMessage').innerHTML='<div class="notice error">Choose a work date first.</div>';return;}const rows=[...$('attendanceRows').querySelectorAll('tr[data-employee-id]')];if(!rows.length){$('attendanceMessage').innerHTML='<div class="notice error">There are no employee rows to save.</div>';return;}
+ const btn=$('attendanceSave');btn.disabled=true;btn.textContent='Saving…';const failures=[],saved=[],cfg=window.__hrvantaAttendanceShiftCfg||{day_shift_end:'17:00',night_shift_end:'04:00'};
  for(const row of rows){
-  const employeeId=row.dataset.employeeId,recordId=row.dataset.recordId||null,inTime=row.querySelector('.attendance-in').value,outTime=row.querySelector('.attendance-out').value,notes=row.querySelector('.attendance-notes').value.trim();
-  const payload={company_id:activeCompany.id,employee_id:employeeId,work_date:date,attendance_status:row.querySelector('.attendance-status').value,clock_in:attendanceDateTime(date,inTime),clock_out:attendanceDateTime(date,outTime),entry_source:'hr',notes:notes||null};
-  let result;
-  if(recordId)result=await sb.from('attendance').update(payload).eq('id',recordId).eq('company_id',activeCompany.id).select('id').maybeSingle();
-  else result=await sb.from('attendance').insert(payload).select('id').maybeSingle();
+  const employeeId=row.dataset.employeeId,recordId=row.dataset.recordId||null,get=sel=>row.querySelector(sel)?.value||'',inTime=get('.attendance-in'),outTime=get('.attendance-out'),breakOut=get('.attendance-break-out'),breakIn=get('.attendance-break-in'),notes=get('.attendance-notes').trim(),calc=attendanceRowCalc(row,cfg);
+  const isNight=calc.shift==='Night Shift';const outDayOffset=isNight&&timeMinutes(outTime)!==null&&timeMinutes(inTime)!==null&&timeMinutes(outTime)<=timeMinutes(inTime)?1:0;
+  let otStartValue=null,otEndValue=null;
+  if(isNight&&calc.ot>0){otStartValue=attendanceDateTime(date,cfg.night_shift_end||'04:00',1);otEndValue=attendanceDateTime(date,outTime,outDayOffset);}
+  else if(!isNight&&calc.ot>0){otStartValue=attendanceDateTime(date,get('.attendance-ot-in'));otEndValue=attendanceDateTime(date,get('.attendance-ot-out'));}
+  const payload={company_id:activeCompany.id,employee_id:employeeId,work_date:date,attendance_status:get('.attendance-status'),clock_in:attendanceDateTime(date,inTime),clock_out:attendanceDateTime(date,outTime,outDayOffset),break_start:isNight?null:attendanceDateTime(date,breakOut),break_end:isNight?null:attendanceDateTime(date,breakIn),ot_start:otStartValue,ot_end:otEndValue,entry_source:'hr',notes:notes||null};
+  let result;if(recordId)result=await sb.from('attendance').update(payload).eq('id',recordId).eq('company_id',activeCompany.id).select('id').maybeSingle();else result=await sb.from('attendance').insert(payload).select('id').maybeSingle();
   if(result.error)failures.push({name:row.cells[0].innerText.replace(/\n/g,' '),error:result.error.message});else saved.push(employeeId);
  }
- btn.disabled=false;btn.textContent='Save all attendance';
- if(failures.length)$('attendanceMessage').innerHTML=`<div class="notice error">${saved.length} employee record(s) saved. ${failures.length} failed:<ul>${failures.map(f=>`<li>${escapeHtml(f.name)}: ${escapeHtml(f.error)}</li>`).join('')}</ul></div>`;
- else $('attendanceMessage').innerHTML=`<div class="notice">Attendance saved successfully for ${saved.length} employee(s). Holiday / weekly-rest-day OT has been evaluated automatically. Review pending entries in Overtime.</div>`;
- await loadAttendanceSheet();
- if(failures.length)$('attendanceMessage').innerHTML=`<div class="notice error">${saved.length} employee record(s) saved. ${failures.length} failed:<ul>${failures.map(f=>`<li>${escapeHtml(f.name)}: ${escapeHtml(f.error)}</li>`).join('')}</ul></div>`;
+ btn.disabled=false;btn.textContent='Save all attendance';if(failures.length)$('attendanceMessage').innerHTML=`<div class="notice error">${saved.length} employee record(s) saved. ${failures.length} failed:<ul>${failures.map(f=>`<li>${escapeHtml(f.name)}: ${escapeHtml(f.error)}</li>`).join('')}</ul></div>`;else $('attendanceMessage').innerHTML=`<div class="notice">Attendance saved successfully for ${saved.length} employee(s). Attendance OT durations are recorded for review; only approved OT is paid.</div>`;
+ await loadAttendanceSheet();if(failures.length)$('attendanceMessage').innerHTML=`<div class="notice error">${saved.length} employee record(s) saved. ${failures.length} failed:<ul>${failures.map(f=>`<li>${escapeHtml(f.name)}: ${escapeHtml(f.error)}</li>`).join('')}</ul></div>`;
 }
 
 const weekdayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -388,7 +387,7 @@ function renderRows(rows){
  if(canEditEmployees){$('tableBody').querySelectorAll('button[data-edit-employee]').forEach(b=>b.onclick=()=>{const row=rows.find(x=>x.id===b.dataset.editEmployee);if(row)openAddModal(currentConfig,row);});}
  if(canEditPeriods){$('tableBody').querySelectorAll('button[data-edit-period]').forEach(b=>b.onclick=()=>{const row=rows.find(x=>x.id===b.dataset.editPeriod);if(row)openAddModal(currentConfig,row);});$('tableBody').querySelectorAll('button[data-save-period-status]').forEach(b=>b.onclick=()=>savePayrollPeriodStatus(b.dataset.savePeriodStatus));}
  if(canReviewOt){$('tableBody').querySelectorAll('[data-ot-approve]').forEach(b=>b.onclick=()=>updateOvertimeReview(b.dataset.otApprove,'Approved'));$('tableBody').querySelectorAll('[data-ot-reject]').forEach(b=>b.onclick=()=>updateOvertimeReview(b.dataset.otReject,'Rejected'));}
- $('tableBody').querySelectorAll('img[data-photo-path]').forEach(async img=>{const path=img.dataset.photoPath;if(!path){img.style.display='none';return;}const {data,error}=await sb.storage.from('employee-documents').createSignedUrl(path,900);if(data?.signedUrl){img.src=data.signedUrl;img.onerror=()=>{img.style.display='none';const note=document.createElement('span');note.className='muted';note.textContent='Photo unavailable';img.after(note);};}else{img.style.display='none';const note=document.createElement('span');note.className='muted';note.textContent='Photo unavailable'+(error?.message?' ('+error.message+')':'');img.after(note);}});
+ $('tableBody').querySelectorAll('img[data-photo-path]').forEach(async img=>{const path=img.dataset.photoPath;if(!path)return;const {data}=await sb.storage.from('employee-documents').createSignedUrl(path,900);if(data?.signedUrl)img.src=data.signedUrl;});
  $('rowCount').textContent=`${rows.length} record${rows.length===1?'':'s'} (maximum 100 shown)`;
 }
 async function savePayrollPeriodStatus(id){
@@ -438,7 +437,7 @@ async function openAddModal(cfg, editRow=null){
     <div class="field"><label>Hire date</label><input id="f_hire_date" type="date"></div>
     <div class="field"><label>Employment status</label><select id="f_employment_status"><option value="active">Active</option><option value="probation">Probation</option><option value="resigned">Resigned</option><option value="terminated">Terminated</option></select></div><div class="field"><label>Employee photo (JPG / PNG / WebP, max 5 MB)</label><input id="f_profile_photo" type="file" accept="image/jpeg,image/png,image/webp" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"><button type="button" class="secondary" id="employeePhotoChoose">Choose employee photo</button><small id="employeePhotoStatus" class="muted">No file selected yet.</small><small class="muted">Photo is stored privately and linked to this employee.</small></div>
    </div><div class="notice">Salary is intentionally not entered during employee registration. Set salary later in Salary & Compensation.</div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">${editRow?'Save Changes':'Save employee'}</button></div></form>`;
-   if(editRow){const fields=['employee_code','first_name','last_name','email','phone','job_title','hire_date','employment_status'];fields.forEach(k=>{const el=$('f_'+k);if(el)el.value=editRow[k]??'';});$('f_department_id').value=editRow.department_id||'';if(editRow.profile_photo_path){const preview=document.createElement('div');preview.className='notice';preview.style.display='flex';preview.style.alignItems='center';preview.style.gap='12px';preview.innerHTML='<img id="existingEmployeePhotoPreview" alt="Saved employee photo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e8eef7;border:1px solid #d9e3f1"><span id="existingEmployeePhotoStatus">Loading saved employee photo…</span>';$('recordForm').prepend(preview);sb.storage.from('employee-documents').createSignedUrl(editRow.profile_photo_path,900).then(({data,error})=>{const img=$('existingEmployeePhotoPreview'),status=$('existingEmployeePhotoStatus');if(data?.signedUrl&&img){img.src=data.signedUrl;img.style.display='block';if(status)status.textContent='Saved employee photo';}else if(status){status.textContent='Photo path is saved, but the image could not be loaded: '+(error?.message||'Signed URL unavailable');if(img)img.style.display='none';}});}}
+   if(editRow){const fields=['employee_code','first_name','last_name','email','phone','job_title','hire_date','employment_status'];fields.forEach(k=>{const el=$('f_'+k);if(el)el.value=editRow[k]??'';});$('f_department_id').value=editRow.department_id||'';if(editRow.profile_photo_path){const hint=document.createElement('div');hint.className='notice';hint.textContent='An existing employee photo is saved. Select a new photo only if you want to replace it.';$('recordForm').prepend(hint);}}
    $('quickAddDept').onclick=async()=>{
      const name=$('newDepartmentName').value.trim();if(!name){$('deptNotice').textContent='Type a department name first.';return;}
      const {data,error}=await sb.from('departments').insert({company_id:activeCompany.id,department_name:name}).select('id,department_name').single();
@@ -543,7 +542,7 @@ async function renderEarnedSalary(){
   sb.from('employees').select('id,employee_code,first_name,last_name,employment_status').eq('company_id',activeCompany.id).limit(1000),
   sb.from('employee_salary_profiles').select('employee_id,salary_type,base_salary,currency_code,effective_from,effective_to,proration_basis').eq('company_id',activeCompany.id).lte('effective_from',today).or(`effective_to.is.null,effective_to.gte.${monthStart}`).order('effective_from',{ascending:true}).limit(3000),
   sb.from('employee_compensation_components').select('id,employee_id,component_code,amount,calculation_basis,effective_from,effective_to,is_active').eq('company_id',activeCompany.id).lte('effective_from',today).or(`effective_to.is.null,effective_to.gte.${monthStart}`).eq('is_active',true).order('effective_from',{ascending:true}).limit(5000),
-  sb.from('attendance').select('employee_id,work_date,clock_in,clock_out,ot_start,ot_end,attendance_status').eq('company_id',activeCompany.id).gte('work_date',monthStart).lte('work_date',today).limit(15000),
+  sb.from('attendance').select('employee_id,work_date,clock_in,clock_out,break_start,break_end,ot_start,ot_end,attendance_status').eq('company_id',activeCompany.id).gte('work_date',monthStart).lte('work_date',today).limit(15000),
   sb.from('overtime_requests').select('employee_id,overtime_date,approved_hours,requested_hours,rate_multiplier,request_status,ot_category').eq('company_id',activeCompany.id).gte('overtime_date',monthStart).lte('overtime_date',today).limit(15000),
   sb.from('company_payroll_settings').select('id,tax_enabled,social_security_enabled,tax_rules,social_security_rules,other_statutory_rules,effective_from,effective_to').eq('company_id',activeCompany.id).lte('effective_from',today).order('effective_from',{ascending:false}).limit(10),
   sb.from('company_shift_payroll_rules').select('day_shift_start,day_shift_end,night_shift_start,night_shift_end,rice_allowance_amount,rice_allowance_min_ot_hours').eq('company_id',activeCompany.id).maybeSingle(),
@@ -575,7 +574,7 @@ async function renderEarnedSalary(){
   for(let d=periodStart;d<=periodEnd&&d<=today;d=isoAddDays(d,1)){const p=activeSalaryForDate(ep,d);if(!p)continue;const rows=dateRows.get(d)||[],present=rows.some(a=>['present','late'].includes(String(a.attendance_status||'').toLowerCase()));
    if(p.salary_type==='monthly'){if((p.proration_basis||'calendar_days')==='calendar_days')base+=Number(p.base_salary)/daysInMonth;else{scheduleMissing=true;hasScheduleBasis=true;}}
    else if(p.salary_type==='daily'){if(present){base+=Number(p.base_salary);workedDays++;}}
-   else if(p.salary_type==='hourly'){for(const a of rows){if(!['present','late'].includes(String(a.attendance_status||'').toLowerCase())||!a.clock_in||!a.clock_out)continue;const h=durationHours(a.clock_in,a.clock_out);base+=h*Number(p.base_salary);workedHours+=h;}}
+   else if(p.salary_type==='hourly'){for(const a of rows){if(!['present','late'].includes(String(a.attendance_status||'').toLowerCase())||!a.clock_in||!a.clock_out)continue;const grossH=durationHours(a.clock_in,a.clock_out),breakH=(a.break_start&&a.break_end)?durationHours(a.break_start,a.break_end):0,h=Math.max(0,grossH-breakH);base+=h*Number(p.base_salary);workedHours+=h;}}
   }
   // Daily-wage holiday entitlement: pay one normal daily wage even when absent; if present, the normal worked-day wage above remains and this adds the extra holiday entitlement (e.g. 400 + 400 = 800).
   let holidayPay=0;for(const [hd,hrow] of holidayDates){if(hd<periodStart||hd>periodEnd||hd>today)continue;const hp=activeSalaryForDate(ep,hd);if(hp?.salary_type==='daily')holidayPay+=Number(hp.base_salary)||0;}base+=holidayPay;
