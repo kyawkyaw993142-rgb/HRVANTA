@@ -449,7 +449,22 @@ async function openAddModal(cfg, editRow=null){
    const getEmployeePhoto=bindHrvantaFilePicker('f_profile_photo','employeePhotoChoose','employeePhotoStatus');
    $('recordForm').onsubmit=async e=>{e.preventDefault();const payload={company_id:activeCompany.id,employee_code:$('f_employee_code').value.trim(),first_name:$('f_first_name').value.trim(),last_name:$('f_last_name').value.trim(),email:$('f_email').value.trim()||null,phone:$('f_phone').value.trim()||null,job_title:$('f_job_title').value.trim()||null,department_id:$('f_department_id').value||null,hire_date:$('f_hire_date').value||null,employment_status:$('f_employment_status').value};
      let savedId=editRow?.id;let result;if(editRow)result=await sb.from('employees').update(payload).eq('id',editRow.id).eq('company_id',activeCompany.id).select('id').single();else result=await sb.from('employees').insert(payload).select('id').single();if(result.error){const n=document.createElement('div');n.className='notice error';n.textContent=result.error.message;$('modalBody').prepend(n);return;}savedId=result.data?.id||savedId;
-     const photo=getEmployeePhoto();if(photo){if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024){const n=document.createElement('div');n.className='notice error';n.textContent='Employee was saved, but photo must be JPG, PNG or WebP under 5 MB.';$('modalBody').prepend(n);return;}const ext=photo.name.split('.').pop().toLowerCase();const path=`${activeCompany.id}/${savedId}/profile-photo/${Date.now()}.${ext}`;const up=await sb.storage.from('employee-documents').upload(path,photo,{upsert:true,contentType:photo.type});if(up.error){const n=document.createElement('div');n.className='notice error';n.textContent='Employee saved, but photo upload failed: '+up.error.message;$('modalBody').prepend(n);return;}const upd=await sb.from('employees').update({profile_photo_path:path}).eq('id',savedId).eq('company_id',activeCompany.id);if(upd.error){const n=document.createElement('div');n.className='notice error';n.textContent='Photo uploaded but employee photo link failed: '+upd.error.message;$('modalBody').prepend(n);return;}}
+     const photo=getEmployeePhoto();if(photo){
+       if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>5*1024*1024){const n=document.createElement('div');n.className='notice error';n.textContent='Employee was saved, but photo must be JPG, PNG or WebP under 5 MB.';$('modalBody').prepend(n);return;}
+       const authCheck=await sb.auth.getUser();
+       const sessionUid=authCheck?.data?.user?.id||null;
+       const permissionCheck=await sb.rpc('hrvanta_can_upload_employee_file',{p_company_id:activeCompany.id,p_employee_id:String(savedId)});
+       const permissionValue=permissionCheck?.data;
+       const diagnostic={session_user_id:sessionUid,auth_error:authCheck?.error?.message||null,company_id:activeCompany.id,employee_id:String(savedId),helper_allowed:permissionValue,helper_error:permissionCheck?.error?.message||null,bucket:'employee-documents',folder_layout:'company_id/employee_id/profile-photo/filename',upload_mode:'insert_only'};
+       const preflight=document.createElement('div');preflight.className='notice';preflight.textContent='Photo upload permission check: '+JSON.stringify(diagnostic);$('modalBody').prepend(preflight);
+       if(authCheck?.error||!sessionUid||permissionCheck?.error||permissionValue!==true){const n=document.createElement('div');n.className='notice error';n.textContent='Employee saved, but photo upload was stopped because the signed-in session or employee upload permission check failed: '+JSON.stringify(diagnostic);$('modalBody').prepend(n);return;}
+       const ext=photo.name.split('.').pop().toLowerCase();
+       const path=`${activeCompany.id}/${savedId}/profile-photo/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+       const up=await sb.storage.from('employee-documents').upload(path,photo,{upsert:false,contentType:photo.type});
+       if(up.error){const n=document.createElement('div');n.className='notice error';n.textContent='Employee saved, but photo upload failed: '+up.error.message+' | Session/RLS diagnostic: '+JSON.stringify(diagnostic)+' | Storage path: '+path;$('modalBody').prepend(n);return;}
+       const upd=await sb.from('employees').update({profile_photo_path:path}).eq('id',savedId).eq('company_id',activeCompany.id);
+       if(upd.error){const n=document.createElement('div');n.className='notice error';n.textContent='Photo uploaded but employee photo link failed: '+upd.error.message+' | Session/RLS diagnostic: '+JSON.stringify(diagnostic);$('modalBody').prepend(n);return;}
+     }
      closeModal();await loadTable(cfg);
    };return;
  }
