@@ -1350,5 +1350,19 @@ setLanguage(currentLang);
 init();
 })();
 </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function (registration) {
+        console.log('HRVANTA Service Worker ready:', registration.scope);
+      })
+      .catch(function (error) {
+        console.error('HRVANTA Service Worker error:', error);
+      });
+  });
+}
+</script>
 </body>
 </html>
