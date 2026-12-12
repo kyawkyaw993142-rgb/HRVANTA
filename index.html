@@ -8,7 +8,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>HRVANTA 121 UPDATE | Human Resources & Payroll Management</title>
+<title>HRVANTA 122 | Human Resources & Payroll Management</title>
+<!-- HRVANTA 122 UPDATE: EMP Pay Period History query and employee-only period/month filing; all other features preserved. Based on HRVANTA 121 update. -->
 <!-- HRVANTA 121 UPDATE: Based exclusively on the user-provided HRVANTA 120 file. Adds Owner/HR/Payroll Officer Monthly Consolidation workflow and employee-only monthly consolidated payslip viewing while preserving existing workflows and designs. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -48,7 +49,7 @@
 @media(max-width:700px){.user-role-directory th,.user-role-directory td{padding:9px 7px}.permission-group{padding:10px}.user-account{min-width:155px}}
 
 </style>
-<meta name="application-version" content="121"><meta name="application-update" content="Monthly Consolidation and monthly payslip integration">
+<meta name="application-version" content="122"><meta name="application-update" content="EMP Pay Period History and monthly payroll history filing">
 </head>
 <body>
 <div id="authScreen" class="auth-wrap">
@@ -500,7 +501,7 @@ async function renderHistoryArchive(hostId,table,dateField,title,includeCurrent=
  host.innerHTML='<section class="card" style="margin-top:14px"><h3>Loading '+escapeHtml(title)+' history…</h3></section>';
  try{
   let q=sb.from(table).select('*').eq('company_id',activeCompany.id).order(dateField,{ascending:false});
-  if(String(activeRole||'').toLowerCase()==='employee'){
+  if(String(activeRole||'').toLowerCase()==='employee'&&table!=='payroll_periods'){
    const {data:emp,error:empError}=await sb.from('employees').select('id').eq('company_id',activeCompany.id).eq('user_id',user.id).maybeSingle();
    if(empError||!emp){host.innerHTML='<div class="notice error">Could not identify your employee record.</div>';return;}
    q=q.eq('employee_id',emp.id);
@@ -525,6 +526,56 @@ async function renderHistoryArchive(hostId,table,dateField,title,includeCurrent=
  }catch(err){host.innerHTML=`<div class="notice error">Could not load ${escapeHtml(title)} history: ${escapeHtml(err?.message||String(err))}</div>`;}
 }
 
+async function renderEmployeePayPeriodHistory(hostId){
+ const host=$(hostId);if(!host)return;
+ host.innerHTML='<section class="card" style="margin-top:14px"><h3>Loading your Pay Run History…</h3></section>';
+ try{
+  const [historyResult,monthlyResult]=await Promise.all([
+   sb.rpc('hrvanta_list_my_pay_run_history',{p_company_id:activeCompany.id}),
+   sb.rpc('hrvanta_list_my_monthly_payslips',{p_company_id:activeCompany.id})
+  ]);
+  if(historyResult.error)throw historyResult.error;
+  if(monthlyResult.error)throw monthlyResult.error;
+  const runRows=historyResult.data||[],monthlyRows=monthlyResult.data||[];
+  const monthlyByKey=new Map(monthlyRows.map(r=>[String(r.month_start||'').slice(0,7),r]).filter(x=>x[0]));
+  const monthGroups=new Map();
+  const monthLabel=key=>{const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});};
+  const ensureMonth=key=>{if(!monthGroups.has(key))monthGroups.set(key,{runs:[],monthly:monthlyByKey.get(key)||null});return monthGroups.get(key);};
+  for(const row of runRows){
+   const key=String(row.start_date||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(key)||monthlyByKey.has(key))continue;
+   ensureMonth(key).runs.push(row);
+  }
+  for(const [key,row] of monthlyByKey){ensureMonth(key).monthly=row;}
+  const years=[...new Set([...monthGroups.keys()].map(k=>k.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+  const currentYear=Number(localDateISO().slice(0,4));
+  const moneyText=(amount,currency)=>money(Number(amount)||0,currency||activeCompany.currency_code);
+  const renderMonth=key=>{
+   const group=monthGroups.get(key);if(!group)return '';
+   if(group.monthly){
+    const r=group.monthly;
+    return `<div class="card" style="margin:8px 0;background:#f8fafc"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:22px">📄</span><div style="flex:1;min-width:150px"><b>${escapeHtml(monthLabel(key))}</b><div class="muted" style="font-size:12px">Monthly Consolidated Payslip · Sent ${escapeHtml(payrollDateTime(r.sent_at))}</div></div><b>${moneyText(r.net_pay,r.currency_code)}</b></div><div class="action-row" style="margin-top:10px"><button class="secondary" type="button" data-emp-monthly-view="${escapeHtml(r.delivery_id)}">View PDF</button><button class="primary" type="button" data-emp-monthly-download="${escapeHtml(r.delivery_id)}">Download PDF</button></div></div>`;
+   }
+   const runs=[...group.runs].sort((a,b)=>String(a.start_date||'').localeCompare(String(b.start_date||'')));
+   return `<div class="card" style="margin:8px 0;background:#f8fafc"><b>${escapeHtml(monthLabel(key))}</b><div style="padding-top:8px">${runs.length?runs.map(r=>`<div class="card" style="margin:7px 0;background:#fff"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:21px">📄</span><div style="flex:1;min-width:150px"><b>${escapeHtml(r.period_name||'Payroll Period')}</b><div class="muted" style="font-size:12px">${escapeHtml(String(r.start_date||'').slice(0,10))} – ${escapeHtml(String(r.end_date||'').slice(0,10))} · ${escapeHtml(r.run_status||'Approved')}</div></div><b>${moneyText(r.net_pay,r.currency_code)}</b></div><div class="muted" style="font-size:12px;margin-top:7px">Approved period history · View only</div></div>`).join(''):'<p class="muted">No approved payroll periods.</p>'}</div></div>`;
+  };
+  const renderYear=y=>{const keys=[...monthGroups.keys()].filter(k=>k.startsWith(y+'-')).sort((a,b)=>b.localeCompare(a));return `<details class="card" style="margin:8px 0"><summary style="cursor:pointer;font-weight:800;padding:5px 0">📁 ${escapeHtml(y)} <span class="muted">(${keys.length} months)</span></summary><div style="padding-top:8px">${keys.map(renderMonth).join('')}</div></details>`;};
+  const recent=years.filter(y=>Number(y)>=currentYear-2),older=years.filter(y=>Number(y)<currentYear-2);
+  host.innerHTML=`<section class="card" style="margin-top:14px"><div class="page-head"><div><h3 style="margin:0">My Pay Period History</h3><p class="muted">Only your own approved payroll history is shown. Periods remain separate until the monthly consolidated payslip is sent; after that, the month appears as one file.</p></div><button class="secondary" type="button" id="refreshEmployeePayHistory">↻ Refresh</button></div><h4 style="margin-top:14px">Current Year + Previous 2 Years</h4>${recent.length?recent.map(renderYear).join(''):'<p class="muted">No approved payroll history yet.</p>'}<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">📚 Archive · Older than 3 years</summary><div style="padding-top:8px">${older.length?older.map(renderYear).join(''):'<p class="muted">No older payroll history found.</p>'}</div></details></section>`;
+  $('refreshEmployeePayHistory').onclick=()=>renderEmployeePayPeriodHistory(hostId);
+  host.querySelectorAll('[data-emp-monthly-view],[data-emp-monthly-download]').forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.empMonthlyView||b.dataset.empMonthlyDownload,row=monthlyRows.find(x=>x.delivery_id===id);if(!row)return;
+   const download=!!b.dataset.empMonthlyDownload,popup=!download?window.open('about:blank','_blank'):null;b.disabled=true;
+   try{
+    const signed=await sb.storage.from('payslips').createSignedUrl(row.storage_path,300);if(signed.error)throw signed.error;if(!signed.data?.signedUrl)throw new Error('Secure PDF link unavailable.');
+    const response=await fetch(signed.data.signedUrl,{cache:'no-store'});if(!response.ok)throw new Error('PDF download failed.');
+    const blob=await response.blob(),head=new Uint8Array(await blob.slice(0,5).arrayBuffer());if(blob.size<500||String.fromCharCode(...head)!=='%PDF-')throw new Error('The monthly payslip is not a valid PDF.');
+    if(download){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${monthLabel(String(row.month_start||'').slice(0,7)).replace(/\s+/g,'-')}-Payslip.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+    else if(popup&&!popup.closed)popup.location.replace(signed.data.signedUrl);else window.open(signed.data.signedUrl,'_blank');
+   }catch(e){if(popup&&!popup.closed)popup.close();alert('Could not open monthly payslip: '+(e?.message||String(e)));}finally{b.disabled=false;}
+  });
+ }catch(err){host.innerHTML=`<div class="notice error">Could not load Pay Period History: ${escapeHtml(err?.message||String(err))}</div>`;}
+}
+
 async function renderTablePage(cfg){
  if(String(activeRole||'').toLowerCase()==='employee'&&['departments','payroll_periods','payroll_components'].includes(cfg.table))cfg={...cfg,readonly:true};
  currentConfig=cfg;const canEditEmployees=cfg.table==='employees'&&['owner','hr'].includes(String(activeRole||'').toLowerCase());const poReadOnlyTables=['job_vacancies','employee_documents','departments','shifts','attendance'];const canAdd= !cfg.readonly&&(cfg.table!=='employees'||canEditEmployees)&&(String(activeRole||'').toLowerCase()!=='payroll_officer'||!poReadOnlyTables.includes(cfg.table));const canManageLeaveTypes=cfg.table==='leave_requests'&&['owner','hr'].includes(String(activeRole||'').toLowerCase());$('pageContent').innerHTML=`<div class="page-head"><div><h1>${cfg.title}</h1><p>${cfg.desc||''}</p></div><div class="action-row">${canManageLeaveTypes?'<button class="secondary" id="manageLeaveTypesBtn" type="button">Leave Type</button>':''}${canAdd?'<button class="primary" id="addBtn">＋ Add new</button>':''}</div></div>${canManageLeaveTypes?'<div id="leaveTypesPanel" class="card" style="display:none;margin-bottom:14px"><div class="page-head"><div><h3 style="margin:0">Leave Type Management</h3><p class="muted">Add, edit and enable or disable leave types used in leave requests.</p></div><button class="secondary" type="button" id="closeLeaveTypesBtn">Close</button></div><div id="leaveTypeMsg"></div><form id="leaveTypeForm"><input id="leaveTypeId" type="hidden"><div class="modal-grid"><div class="field"><label>Leave name *</label><input id="leaveTypeName" required maxlength="120"></div><div class="field"><label>Annual entitlement (days)</label><input id="leaveTypeEntitlement" type="number" min="0" step="0.5" value="0"></div><div class="field"><label>Paid leave</label><select id="leaveTypePaid"><option value="true">Paid</option><option value="false">Unpaid</option></select></div><div class="field"><label>Requires approval</label><select id="leaveTypeApproval"><option value="true">Yes</option><option value="false">No</option></select></div><div class="field"><label>Status</label><select id="leaveTypeActive"><option value="true">Enabled</option><option value="false">Disabled</option></select></div></div><div class="modal-actions"><button class="secondary" type="button" id="resetLeaveTypeBtn">Clear</button><button class="primary" type="submit" id="saveLeaveTypeBtn">Save Leave Type</button></div></form><div id="leaveTypeList" style="margin-top:14px">Loading…</div></div>':''}<div id="tableMsg"></div><div class="toolbar" style="flex-wrap:wrap;gap:8px"><input id="tableSearch" placeholder="Search visible records…"><select id="employeeDepartmentFilter" style="display:none;min-width:150px"><option value="">All departments</option></select><select id="employeePositionFilter" style="display:none;min-width:150px"><option value="">All positions</option></select><select id="employeeStatusFilter" style="display:none;min-width:150px"><option value="">All employment statuses</option><option value="active">Active</option><option value="probation">Probation</option><option value="resigned">Resigned</option><option value="terminated">Terminated</option></select><select id="employeeArchiveFilter" style="display:none;min-width:150px"><option value="active">Active employees</option><option value="archived">Archived employees</option></select><button class="secondary" id="refreshBtn">↻ Refresh</button><span class="muted" id="rowCount"></span></div><div class="table-wrap"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"><tr><td class="empty">Loading…</td></tr></tbody></table></div><div id="menuHistoryArchive"></div><p class="footer-note">Company data access is controlled by Supabase Row Level Security.</p>`;
@@ -533,7 +584,7 @@ async function renderTablePage(cfg){
  $('refreshBtn').onclick=()=>loadTable(cfg);$('tableSearch').oninput=filterRows;
  if(cfg.table==='employees'){['employeeDepartmentFilter','employeePositionFilter','employeeStatusFilter','employeeArchiveFilter'].forEach(id=>{const el=$(id);if(el)el.style.display='';el.onchange=()=>{if(id==='employeeArchiveFilter')loadTable(cfg);else filterRows();};});}
  await loadTable(cfg);
- const archiveMap={overtime_requests:['overtime_date','OT Request'],leave_requests:['start_date','Leave Request'],payroll_periods:['start_date','Pay Period']};if(archiveMap[cfg.table])await renderHistoryArchive('menuHistoryArchive',cfg.table,archiveMap[cfg.table][0],archiveMap[cfg.table][1],false);
+ const archiveMap={overtime_requests:['overtime_date','OT Request'],leave_requests:['start_date','Leave Request'],payroll_periods:['start_date','Pay Period']};if(cfg.table==='payroll_periods'&&String(activeRole||'').toLowerCase()==='employee')await renderEmployeePayPeriodHistory('menuHistoryArchive');else if(archiveMap[cfg.table])await renderHistoryArchive('menuHistoryArchive',cfg.table,archiveMap[cfg.table][0],archiveMap[cfg.table][1],false);
 }
 async function loadTable(cfg){
  $('tableBody').innerHTML='<tr><td class="empty">Loading…</td></tr>';
